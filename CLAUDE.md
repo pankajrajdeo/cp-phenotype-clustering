@@ -1,2 +1,1 @@
-@AGENTS.md
-@docs/internal/STATUS.md
+AGENTS.md

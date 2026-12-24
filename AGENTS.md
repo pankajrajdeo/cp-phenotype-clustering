@@ -5,7 +5,7 @@ Code that clusters children with cerebral palsy by multimorbidity (clusters A–
 ## Read in this order
 
 1. This file.
-2. `docs/internal/STATUS.md`: what is happening now and what to do next. It is private and git-ignored, so it exists only on the maintainers' machines. Skip it if it's missing.
+2. `docs/internal/STATUS.md`: what is happening now and what to do next. It is private and git-ignored, so it exists only on the maintainers' machines. Skip it if it's missing. Claude Code loads it from this line: @docs/internal/STATUS.md
 3. [docs/README.md](docs/README.md): an index that says which document answers which question. Open only the ones your task needs.
 
 ## Rules that must not be broken
