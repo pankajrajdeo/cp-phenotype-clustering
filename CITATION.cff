@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying manuscript and this repository."
+title: "cp-phenotype-clustering: explainable multimorbidity clustering of children with cerebral palsy from EHR diagnoses"
+version: 1.2.0
+date-released: 2026-12-24
+license-url: "https://github.com/pankajrajdeo/cp-phenotype-clustering/blob/main/LICENSE"
+repository-code: "https://github.com/pankajrajdeo/cp-phenotype-clustering"
+authors:
+  - family-names: Lu
+    given-names: P.
+  - family-names: Bhatnagar
+    given-names: S.
+  - family-names: Rajdeo
+    given-names: Pankaj
+  - family-names: Mitelpunkt
+    given-names: A.
+  - family-names: Aronow
+    given-names: Bruce J.
+keywords:
+  - cerebral palsy
+  - multimorbidity
+  - electronic health records
+  - Phecode
+  - Leiden clustering

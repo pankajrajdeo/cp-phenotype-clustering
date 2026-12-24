@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cp-phenotype"
+version = "1.2.0"
+description = "Multimorbidity clusters of children with cerebral palsy from EHR diagnoses: pipeline, manuscript analyses and portable classifiers."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = {text = "Non-commercial research use only"}
+authors = [
+  { name = "CP Phenotype Team" }
+]
+dependencies = [
+  "anndata>=0.10,<0.12",
+  "igraph>=0.11,<0.12",
+  "leidenalg>=0.10,<0.11",
+  "matplotlib>=3.8,<4",
+  "numpy>=1.26,<3",
+  "openpyxl>=3.1,<4",
+  "oracledb>=2.4,<4",
+  "pandas>=2.2,<3.1",
+  "pyarrow>=14,<22",
+  "python-dotenv>=1,<2",
+  "pyyaml>=6,<7",
+  "scikit-learn>=1.8,<2",
+  "scipy>=1.11,<2",
+  "statsmodels>=0.14,<1",
+  "umap-learn>=0.5,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "duckdb>=1",
+  "pytest>=8",
+  "sqlglot>=25"
+]
+
+[project.scripts]
+cp-phenotype = "cp_phenotype.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

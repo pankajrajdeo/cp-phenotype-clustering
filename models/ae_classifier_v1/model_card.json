@@ -1,0 +1,56 @@
+{
+  "name": "CP multimorbidity AE classifier",
+  "version": "1",
+  "created": "2026-12-16",
+  "task": "Assign the published A-E multimorbidity cluster",
+  "classes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "model": "Multinomial logistic regression, L2 penalty (scikit-learn LogisticRegressionCV)",
+  "chosen_C": 0.3,
+  "training_data": {
+    "cohort": "Children with cerebral palsy, recorded GMFCS, >= 3 encounters; single tertiary pediatric center",
+    "n_children": 3618,
+    "class_counts": {
+      "A": 1016,
+      "B": 369,
+      "C": 774,
+      "D": 683,
+      "E": 776
+    }
+  },
+  "input": {
+    "vocabulary": "Phecode Map v1.2 (ICD-9-CM and ICD-10-CM)",
+    "encoding": "binary: 1 if the Phecode was recorded at any encounter, else 0",
+    "n_features": 560,
+    "feature_rule": "Phecodes recorded in at least 50 training children; the clustering matrix's 'unmapped diagnosis' indicator (NaN) is excluded",
+    "missing_phecodes": "treated as 0 (not recorded)"
+  },
+  "cross_validated_performance": {
+    "procedure": "stratified 5-fold, regularization tuned inside each training fold",
+    "n_classes": 5.0,
+    "accuracy": 0.8814,
+    "balanced_accuracy": 0.8779,
+    "macro_f1": 0.8772,
+    "top2_accuracy": 0.9804,
+    "top3_accuracy": 0.9983,
+    "majority_class_baseline": 0.2808,
+    "random_guess_baseline": 0.2167
+  },
+  "intended_use": "Research: apply the A-E (or GMFCS) model to other CP cohorts, e.g. PEDSnet sites, and compare cluster signatures, GMFCS mix and outcomes. Not for clinical decisions.",
+  "limitations": [
+    "Trained at one center; coding practices elsewhere may shift predictions.",
+    "A-E labels were derived from the same diagnoses, so A-E accuracy reflects re-assignment consistency.",
+    "Cluster boundaries are soft: about one-third of training children sit between clusters.",
+    "Inputs must be Phecodes from the same map version; other vocabularies need mapping first."
+  ],
+  "governance": "Weights are aggregate model parameters derived from controlled data; share outside the institution only with research-administration approval.",
+  "software": {
+    "python": "3.11",
+    "scikit-learn": "1.9.1"
+  }
+}

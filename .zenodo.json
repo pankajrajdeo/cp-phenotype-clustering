@@ -1,0 +1,30 @@
+{
+  "title": "cp-phenotype-clustering: explainable multimorbidity clustering of children with cerebral palsy from EHR diagnoses",
+  "upload_type": "software",
+  "description": "Code for multimorbidity clustering of children with cerebral palsy from EHR diagnoses, the analyses for the accompanying manuscript (in preparation), and portable classifiers. No patient-level data are included; see docs/DATA.md for the access process.",
+  "creators": [
+    {
+      "name": "Lu, P."
+    },
+    {
+      "name": "Bhatnagar, S."
+    },
+    {
+      "name": "Rajdeo, Pankaj"
+    },
+    {
+      "name": "Mitelpunkt, A."
+    },
+    {
+      "name": "Aronow, Bruce J."
+    }
+  ],
+  "keywords": [
+    "cerebral palsy",
+    "multimorbidity",
+    "electronic health records",
+    "Phecode",
+    "Leiden clustering"
+  ],
+  "access_right": "open"
+}

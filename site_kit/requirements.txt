@@ -1,0 +1,5 @@
+# Everything the site kit needs. Python 3.9 or newer.
+pandas>=1.5
+numpy>=1.23
+# Only for step 1 (pulling diagnoses from Trino in Python). Skip if you export the query another way.
+trino>=0.328

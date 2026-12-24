@@ -1,0 +1,561 @@
+phecode,phenotype,category,training_prevalence
+1000,Burns,,0.0163
+1001,Foreign body injury,,0.1819
+1002,"Symptoms concerning nutrition, metabolism, and development",,0.5
+1004,Other signs and symptoms involving emotional state,,0.11
+1005,Other symptoms,,0.5873
+1009,"Injury, NOS",,0.2537
+1010,Other tests,,0.741
+1010.1,,,0.0934
+1010.3,,,0.2316
+1010.4,,,0.0442
+1010.5,,,0.7029
+1010.6,,,0.0752
+1010.7,,,0.8364
+1011,Complications of surgical and medical procedures,,0.1089
+1013,Asphyxia and hypoxemia,,0.1951
+1015,Effects of other external causes,,0.1089
+1019,Other ill-defined and unknown causes of morbidity and mortality,,0.3444
+1090,,,0.0522
+110.1,Dermatophytosis,infectious diseases,0.0169
+110.13,Dermatophytosis of the body,infectious diseases,0.0213
+1100,Family history,,0.238
+112,Candidiasis,infectious diseases,0.0943
+112.3,Candidiasis of skin and nails,infectious diseases,0.0641
+136,Other infectious and parasitic diseases,infectious diseases,0.092
+216,Benign neoplasm of skin,neoplasms,0.0337
+228,"Hemangioma and lymphangioma, any site",neoplasms,0.0185
+228.1,Hemangioma of skin and subcutaneous tissue,neoplasms,0.0177
+244.2,Acquired hypothyroidism,endocrine/metabolic,0.0238
+244.4,Hypothyroidism NOS,endocrine/metabolic,0.0412
+246.7,Abnormal results of function study of thyroid,endocrine/metabolic,0.0428
+250.42,Other abnormal glucose,endocrine/metabolic,0.0445
+251.1,Hypoglycemia,endocrine/metabolic,0.0506
+253,Disorders of the pituitary gland and its hypothalamic control,endocrine/metabolic,0.0146
+253.2,Pituitary hypofunction,endocrine/metabolic,0.0238
+253.3,Diabetes insipidus,endocrine/metabolic,0.0146
+255.1,Adrenal hyperfunction,endocrine/metabolic,0.0224
+255.21,Glucocorticoid deficiency,endocrine/metabolic,0.0243
+259,Other endocrine disorders,endocrine/metabolic,0.0185
+259.3,Delay in sexual development and puberty NEC,endocrine/metabolic,0.0171
+259.4,Precocious sexual development and puberty NEC,endocrine/metabolic,0.0644
+260,Protein-calorie malnutrition,endocrine/metabolic,0.0981
+260.2,severe protein-calorie malnutrition,endocrine/metabolic,0.0282
+260.3,Adult failure to thrive,endocrine/metabolic,0.0185
+260.6,Anorexia,endocrine/metabolic,0.0398
+261,Vitamin deficiency,endocrine/metabolic,0.0144
+261.4,Vitamin D deficiency,endocrine/metabolic,0.1946
+262,Mineral deficiency NEC,endocrine/metabolic,0.0318
+263,Other nutritional deficiency,endocrine/metabolic,0.0915
+264.1,Short stature,endocrine/metabolic,0.092
+264.2,Failure to thrive (childhood),endocrine/metabolic,0.2783
+264.3,Delayed milestones,endocrine/metabolic,0.0815
+264.9,"Lack of normal physiological development, unspecified",endocrine/metabolic,0.6481
+269,Proteinuria,endocrine/metabolic,0.0174
+270.38,Other specified disorders of plasma protein metabolism,endocrine/metabolic,0.0149
+271.3,Intestinal disaccharidase deficiencies and disaccharide malabsorption,endocrine/metabolic,0.0218
+272.1,Hyperlipidemia,endocrine/metabolic,0.0146
+275.53,Disorders of phosphorus metabolism,endocrine/metabolic,0.0199
+276.1,Electrolyte imbalance,endocrine/metabolic,0.0498
+276.11,Hyperosmolality and/or hypernatremia,endocrine/metabolic,0.0694
+276.12,Hyposmolality and/or hyponatremia,endocrine/metabolic,0.0774
+276.13,Hyperpotassemia,endocrine/metabolic,0.0442
+276.14,Hypopotassemia,endocrine/metabolic,0.0835
+276.4,Acid-base balance disorder,endocrine/metabolic,0.0271
+276.41,Acidosis,endocrine/metabolic,0.1028
+276.42,Alkalosis,endocrine/metabolic,0.039
+276.5,Hypovolemia,endocrine/metabolic,0.233
+276.6,Fluid overload,endocrine/metabolic,0.0254
+277,Other disorders of metabolism,endocrine/metabolic,0.1459
+278,"Overweight, obesity and other hyperalimentation",endocrine/metabolic,0.0362
+278.1,Obesity,endocrine/metabolic,0.0583
+278.11,Morbid obesity,endocrine/metabolic,0.016
+278.4,Abnormal weight gain,endocrine/metabolic,0.0735
+279.1,Immunity deficiency,endocrine/metabolic,0.0213
+280.1,"Iron deficiency anemias, unspecified or not due to blood loss",hematopoietic,0.0647
+285,Other anemias,hematopoietic,0.1562
+285.1,Acute posthemorrhagic anemia,hematopoietic,0.0141
+286.7,Other and unspecified coagulation defects,hematopoietic,0.0207
+286.9,Abnormal coagulation profile,hematopoietic,0.0359
+287.1,Spontaneous ecchymoses,hematopoietic,0.0202
+287.3,Thrombocytopenia,hematopoietic,0.0509
+288.1,Decreased white blood cell count,hematopoietic,0.0224
+288.11,Neutropenia,hematopoietic,0.0409
+288.2,Elevated white blood cell count,hematopoietic,0.0384
+289,Other diseases of blood and blood-forming organs,hematopoietic,0.016
+289.4,Lymphadenitis,hematopoietic,0.0415
+290.1,Dementias,mental disorders,0.0196
+290.3,Other persistent mental disorders due to conditions classified elsewhere,mental disorders,0.058
+291.4,Specific nonpsychotic mental disorders due to brain damage,mental disorders,0.0252
+291.8,Alteration of consciousness,mental disorders,0.0511
+292,Neurological disorders,mental disorders,0.3474
+292.1,Aphasia/speech disturbance,mental disorders,0.4671
+292.11,Aphasia,mental disorders,0.107
+292.12,Symbolic dysfunction,mental disorders,0.0677
+292.2,Mild cognitive impairment,mental disorders,0.0448
+292.4,Altered mental status,mental disorders,0.0909
+292.5,Transient alteration of awareness,mental disorders,0.0525
+293,Symptoms involving head and neck,mental disorders,0.0285
+293.1,"Swelling, mass, or lump in head and neck [Space-occupying lesion, intracranial NOS]",mental disorders,0.0495
+296,Mood disorders,mental disorders,0.0235
+296.22,Major depressive disorder,mental disorders,0.0345
+297.2,Suicide or self-inflicted injury,mental disorders,0.0227
+300,Anxiety disorders,mental disorders,0.0326
+300.1,Anxiety disorder,mental disorders,0.251
+300.11,Generalized anxiety disorder,mental disorders,0.063
+300.3,Obsessive-compulsive disorders,mental disorders,0.018
+301,Personality disorders,mental disorders,0.0561
+301.2,Antisocial/borderline personality disorder,mental disorders,0.0146
+303.3,Psychogenic disorder,mental disorders,0.0185
+304,Adjustment reaction,mental disorders,0.0871
+305.2,Eating disorder,mental disorders,0.0279
+306,Other mental disorder,mental disorders,0.042
+312,Conduct disorders,mental disorders,0.1368
+312.3,Impulse control disorder,mental disorders,0.0442
+313,Pervasive developmental disorders,mental disorders,0.0481
+313.1,Attention deficit hyperactivity disorder,mental disorders,0.165
+313.2,Tics and stuttering,mental disorders,0.0462
+313.3,Autism,mental disorders,0.1111
+315,Develomental delays and disorders,mental disorders,0.7418
+315.1,Learning disorder,mental disorders,0.0691
+315.2,Speech and language disorder,mental disorders,0.5973
+315.3,Mental retardation,mental disorders,0.2258
+316,Substance addiction and disorders,mental disorders,0.0171
+320,Meningitis,neurological,0.0221
+323.8,"Encephalitis, non-infectious",neurological,0.0182
+324,Other CNS infection and poliomyelitis,neurological,0.0359
+327,Sleep disorders,neurological,0.2432
+327.1,Hypersomnia,neurological,0.0293
+327.3,Sleep apnea,neurological,0.1064
+327.31,Central/nonobstroctive sleep apnea,neurological,0.0837
+327.32,Obstructive sleep apnea,neurological,0.2018
+327.4,Insomnia,neurological,0.1274
+327.41,Organic or persistent insomnia,neurological,0.0271
+327.5,Parasomnia,neurological,0.0276
+327.6,Circadian rhythm sleep disorder,neurological,0.0235
+327.7,Sleep related movement disorders,neurological,0.0484
+331,Other cerebral degenerations,neurological,0.0326
+331.1,Hydrocephalus,neurological,0.1294
+331.9,"Cerebral degeneration, unspecified",neurological,0.0144
+333,Extrapyramidal disease and abnormal movement disorders,neurological,0.0428
+333.2,Myoclonus,neurological,0.0321
+333.3,Tics and choreas,neurological,0.0169
+334,Degenerative disease of the spinal cord,neurological,0.016
+334.1,Spinocerebellar disease,neurological,0.0224
+337,Disorders of the autonomic nervous system,neurological,0.0453
+338.1,Acute pain,neurological,0.1833
+338.2,Chronic pain,neurological,0.0708
+339,Other headache syndromes,neurological,0.1161
+340,Migraine,neurological,0.0663
+342,Hemiplegia,neurological,0.2034
+344,Other paralytic syndromes,neurological,0.1846
+345,"Epilepsy, recurrent seizures, convulsions",neurological,0.3847
+345.1,Epilepsy,neurological,0.2427
+345.11,Generalized convulsive epilepsy,neurological,0.17
+345.12,Partial epilepsy,neurological,0.3096
+345.3,Convulsions,neurological,0.4121
+346.1,Nonspecific abnormal findings on radiological and other examination of skull and head,neurological,0.0683
+346.2,Nonspecific abnormal results of function study of brain and central nervous system,neurological,0.0981
+348,Other conditions of brain,neurological,0.0884
+348.2,Cerebral edema and compression of brain,neurological,0.0343
+348.4,Cerebral cysts,neurological,0.0337
+348.8,"Encephalopathy, not elsewhere classified",neurological,0.2557
+348.9,"Other conditions of brain, NOS",neurological,0.2203
+349,Other and unspecified disorders of the nervous system,neurological,0.0462
+350.1,Abnormal involuntary movements,neurological,0.6523
+350.2,Abnormality of gait,neurological,0.7756
+350.3,Lack of coordination,neurological,0.6733
+350.5,Abnormal reflex,neurological,0.029
+358,Myoneural disorders,neurological,0.026
+359.2,Myopathy,neurological,0.1951
+360.2,Progressive myopia,sense organs,0.0229
+362.1,Retinopathy of prematurity,sense organs,0.0959
+366,Cataract,sense organs,0.0149
+367,Disorders of refraction and accommodation; blindness and low vision,sense organs,0.0713
+367.1,Myopia,sense organs,0.2283
+367.2,Astigmatism,sense organs,0.4292
+367.4,Presbyopia,sense organs,0.0257
+367.8,Hypermetropia,sense organs,0.3292
+367.9,Blindness and low vision,sense organs,0.3679
+368,Visual disturbances,sense organs,0.2018
+368.1,Amblyopia,sense organs,0.1316
+368.3,Anisometropia,sense organs,0.0702
+368.4,Visual field defects,sense organs,0.0732
+369.5,"Conjunctivitis, infectious",sense organs,0.0995
+371.21,Allergic conjunctivitis,sense organs,0.0169
+371.3,Inflammation of eyelids,sense organs,0.0442
+374,Other disorders of eyelids,sense organs,0.0144
+374.3,Ptosis of eyelid,sense organs,0.0166
+375,Disorders of lacrimal system,sense organs,0.0138
+375.1,Dry eyes,sense organs,0.0155
+377,Disorders of optic nerve and visual pathways,sense organs,0.2692
+377.1,Optic atrophy,sense organs,0.0915
+377.3,Optic neuritis/neuropathy,sense organs,0.0368
+378,Strabismus and other disorders of binocular eye movements,sense organs,0.1034
+378.1,Strabismus (not specified as paralytic),sense organs,0.3355
+378.2,Nystagmus and other irregular eye movements,sense organs,0.1235
+379,Other disorders of eye,sense organs,0.0556
+379.4,Anomalies of pupillary function,sense organs,0.0188
+38,Septicemia,infectious diseases,0.0865
+38.3,Bacteremia,infectious diseases,0.0384
+380.1,Otitis externa,sense organs,0.0567
+380.4,Impacted cerumen,sense organs,0.1244
+381.1,Otitis media,sense organs,0.2341
+381.11,Suppurative and unspecified otitis media,sense organs,0.3187
+381.2,Eustachian tube disorders,sense organs,0.0191
+381.9,Otorrhea,sense organs,0.0672
+382,Otalgia,sense organs,0.0533
+384,Other disorders of tympanic membrane,sense organs,0.0196
+384.4,Perforation of tympanic membrane,sense organs,0.0373
+385,Other disorders of middle ear and mastoid,sense organs,0.0417
+386.9,Dizziness and giddiness (Light-headedness and vertigo),sense organs,0.0293
+389,Hearing loss,sense organs,0.2532
+389.1,Sensorineural hearing loss,sense organs,0.0857
+389.2,Conductive hearing loss,sense organs,0.0934
+389.5,Disorders of acoustic nerve,sense organs,0.0362
+394.7,Disease of tricuspid valve,circulatory system,0.018
+395.1,Nonrheumatic mitral valve disorders,circulatory system,0.0227
+395.2,Nonrheumatic aortic valve disorders,circulatory system,0.0149
+396,Abnormal heart sounds,circulatory system,0.0738
+401.1,Essential hypertension,circulatory system,0.0804
+401.3,Other hypertensive complications,circulatory system,0.0232
+402,Elevated blood pressure reading without diagnosis of hypertension,circulatory system,0.0544
+41,Bacterial infection NOS,infectious diseases,0.1114
+41.1,Staphylococcus infections,infectious diseases,0.0268
+41.11,Methicillin sensitive Staphylococcus aureus,infectious diseases,0.0296
+41.12,Methicillin resistant Staphylococcus aureus,infectious diseases,0.0564
+41.2,Streptococcus infection,infectious diseases,0.0575
+41.4,E. coli,infectious diseases,0.0412
+41.9,Infection with drug-resistant microorganisms,infectious diseases,0.0216
+414,Other forms of chronic heart disease,circulatory system,0.0199
+415.2,Chronic pulmonary heart disease,circulatory system,0.0293
+416,Cardiomegaly,circulatory system,0.0528
+418,Nonspecific chest pain,circulatory system,0.238
+426.7,Abnormal electrocardiogram [ECG] [EKG],circulatory system,0.0321
+426.8,Other cardiac conduction disorders,circulatory system,0.0182
+427.3,Other specified cardiac dysrhythmias,circulatory system,0.107
+427.42,Cardiac arrest,circulatory system,0.0384
+427.7,Tachycardia NOS,circulatory system,0.2195
+429.3,Symptoms involving cardiovascular system,circulatory system,0.0625
+430.2,Intracerebral hemorrhage,circulatory system,0.065
+430.3,Subdural hemorrhage,circulatory system,0.0166
+433.2,Occlusion of cerebral arteries,circulatory system,0.0232
+433.21,"Cerebral artery occlusion, with cerebral infarction",circulatory system,0.0763
+433.3,Cerebral ischemia,circulatory system,0.0193
+433.31,Transient cerebral ischemia,circulatory system,0.1363
+433.8,Late effects of cerebrovascular disease,circulatory system,0.1139
+447.7,Aortic ectasia,circulatory system,0.0301
+452,Other venous embolism and thrombosis,circulatory system,0.0373
+452.2,Deep vein thrombosis [DVT],circulatory system,0.0216
+458.2,Iatrogenic hypotension,circulatory system,0.0224
+458.9,Hypotension NOS,circulatory system,0.0896
+459.9,Circulatory disease NEC,circulatory system,0.1164
+464,Acute sinusitis,respiratory,0.0525
+465,Acute upper respiratory infections of multiple or unspecified sites,respiratory,0.356
+465.2,Acute pharyngitis,respiratory,0.1393
+465.4,Acute laryngitis and tracheitis,respiratory,0.039
+470,Septal Deviations/Turbinate Hypertrophy,respiratory,0.0285
+472,Chronic pharyngitis and nasopharyngitis,respiratory,0.0727
+473,Diseases of the larynx and vocal cords,respiratory,0.1061
+473.3,Paralysis/spasm of vocal cords or larynx,respiratory,0.0254
+473.4,Voice disturbance,respiratory,0.0293
+474.2,Chronic tonsillitis and adenoiditis,respiratory,0.2219
+475,Chronic sinusitis,respiratory,0.0752
+476,Allergic rhinitis,respiratory,0.1542
+477,Epistaxis or throat hemorrhage,respiratory,0.0503
+479,Other upper respiratory disease,respiratory,0.3494
+480,Pneumonia,respiratory,0.2208
+480.1,Bacterial pneumonia,respiratory,0.0627
+480.11,Pneumococcal pneumonia,respiratory,0.0699
+480.2,Viral pneumonia,respiratory,0.0713
+481,Influenza,respiratory,0.081
+483,Acute bronchitis and bronchiolitis,respiratory,0.1935
+495,Asthma,respiratory,0.2037
+495.2,Asthma with exacerbation,respiratory,0.0658
+496,Chronic airway obstruction,respiratory,0.0146
+496.2,Chronic bronchitis,respiratory,0.0221
+496.3,Bronchiectasis,respiratory,0.024
+497,Bronchitis,respiratory,0.0641
+501,Pneumonitis due to inhalation of food or vomitus,respiratory,0.0984
+503,Pulmonary congestion and hypostasis,respiratory,0.0227
+506,Empyema and pneumothorax,respiratory,0.0218
+507,Pleurisy; pleural effusion,respiratory,0.0553
+508,Pulmonary collapse; interstitial and compensatory emphysema,respiratory,0.1523
+509.1,Respiratory failure,respiratory,0.1642
+509.2,Respiratory insufficiency,respiratory,0.0912
+509.3,Pulmonary insufficiency or respiratory failure following trauma and surgery,respiratory,0.0205
+509.8,Dependence on respirator [Ventilator] or supplemental oxygen,respiratory,0.1504
+510,Other diseases of lung,respiratory,0.1584
+512.1,Wheezing,respiratory,0.0873
+512.7,Shortness of breath,respiratory,0.0644
+512.8,Cough,respiratory,0.3477
+512.9,Other dyspnea,respiratory,0.3054
+513.3,Hypoventilation,respiratory,0.0323
+513.31,Apnea,respiratory,0.0708
+513.4,Hyperventilation,respiratory,0.0589
+514,Abnormal findings examination of lungs,respiratory,0.0793
+519,"Other diseases of respiratory system, not elsewhere classified",respiratory,0.1147
+519.1,Tracheostomy complications,respiratory,0.0445
+519.2,Respiratory complications,respiratory,0.0307
+519.8,"Other diseases of respiratory system, NEC",respiratory,0.2156
+520,Disorders of tooth development,digestive,0.0191
+520.2,Disturbances in tooth eruption,digestive,0.0415
+521.1,Dental caries,digestive,0.1672
+522.5,Periapical abscess,digestive,0.031
+523,Gingival and periodontal diseases,digestive,0.0329
+523.1,Gingivitis,digestive,0.0782
+524.3,Anomalies of tooth position/malocclusion,digestive,0.0138
+525,Other diseases of the teeth and supporting structures,digestive,0.0362
+526.3,Anomalies of jaw size/symmetry,digestive,0.0257
+527.2,Sialoadenitis,digestive,0.0152
+527.7,Disturbance of salivary secretion,digestive,0.1564
+528,"Diseases of the oral soft tissues, excluding lesions specific for gingiva and tongue",digestive,0.0354
+529,Diseases and other conditions of the tongue,digestive,0.0766
+530.1,"Esophagitis, GERD and related diseases",digestive,0.0464
+530.11,GERD,digestive,0.3806
+530.14,Reflux esophagitis,digestive,0.0525
+530.15,Eosinophilic esophagitis,digestive,0.031
+532,Dysphagia,digestive,0.4281
+535.2,Atrophic gastritis,digestive,0.0359
+535.6,Duodenitis,digestive,0.0163
+535.9,"Gastritis and duodenitis, NOS",digestive,0.0439
+536.3,Gastroparesis,digestive,0.0285
+536.7,"Complications of gastrostomy, colostomy and enterostomy",digestive,0.1719
+536.8,Dyspepsia and other specified disorders of function of stomach,digestive,0.0337
+537,Other disorders of stomach and duodenum,digestive,0.05
+550.1,Inguinal hernia,digestive,0.0528
+550.2,Diaphragmatic hernia,digestive,0.0307
+550.4,Umbilical hernia,digestive,0.0332
+557,Intestinal malabsorption (non-celiac),digestive,0.0315
+558,Noninfectious gastroenteritis,digestive,0.144
+560.1,Paralytic ileus,digestive,0.0674
+560.2,Impaction of intestine,digestive,0.0926
+560.4,Other intestinal obstruction,digestive,0.029
+561,Symptoms involving digestive system,digestive,0.1028
+561.1,Diarrhea,digestive,0.1899
+561.2,Flatulence,digestive,0.0868
+563,Constipation,digestive,0.5323
+564,Functional digestive disorders,digestive,0.0473
+564.9,Personal history of diseases of digestive system,digestive,0.0644
+565,Anal and rectal conditions,digestive,0.0213
+568.1,Peritoneal adhesions (postoperative) (postinfection),digestive,0.016
+569,Other disorders of intestine,digestive,0.052
+569.2,Gastrointestinal complications,digestive,0.0401
+572,Ascites (non malignant),digestive,0.0141
+573,Other disorders of liver,digestive,0.0235
+573.6,Nonspecific elevation of levels of transaminase or lactic acid dehydrogenase [LDH],digestive,0.0489
+573.9,Abnormal serum enzyme levels,digestive,0.0511
+574.1,Cholelithiasis,digestive,0.0171
+577.1,Acute pancreatitis,digestive,0.0185
+578.1,Hematemesis,digestive,0.0384
+578.2,Blood in stool,digestive,0.0365
+578.9,Hemorrhage of gastrointestinal tract,digestive,0.0152
+579,Other symptoms involving abdomen and pelvis,digestive,0.016
+579.8,Nonspecific abnormal findings in stool contents,digestive,0.0495
+585.1,Acute renal failure,genitourinary,0.0636
+585.3,Chronic renal failure [CKD],genitourinary,0.0202
+585.4,"Chronic kidney disease, Stage I or II",genitourinary,0.0207
+586,Other disorders of the kidney and ureters,genitourinary,0.0409
+586.12,Vesicoureteral reflux,genitourinary,0.0323
+586.2,"Cyst of kidney, acquired",genitourinary,0.0144
+590,Pyelonephritis,genitourinary,0.024
+591,Urinary tract infection,genitourinary,0.1606
+592.11,Acute cystitis,genitourinary,0.0227
+593,Hematuria,genitourinary,0.0337
+594,Urinary calculus,genitourinary,0.0357
+594.1,Calculus of kidney,genitourinary,0.0506
+595,Hydronephrosis,genitourinary,0.0539
+596,Other disorders of bladder,genitourinary,0.0282
+596.5,Functional disorders of bladder,genitourinary,0.0832
+597.1,Urethral stricture (not specified as infectious),genitourinary,0.0149
+598.9,Other nonspecific findings on examination of urine,genitourinary,0.0589
+599,Other symptoms/disorders or the urinary system,genitourinary,0.0498
+599.2,Retention of urine,genitourinary,0.115
+599.3,Dysuria,genitourinary,0.0658
+599.4,Urinary incontinence,genitourinary,0.2073
+599.5,Frequency of urination and polyuria,genitourinary,0.0431
+599.6,Oliguria and anuria,genitourinary,0.0417
+599.8,Other symptoms involving urinary system,genitourinary,0.0467
+599.9,Other abnormality of urination,genitourinary,0.0547
+603.1,Hydrocele,genitourinary,0.0221
+604,Disorders of penis,genitourinary,0.0243
+604.1,Redundant prepuce and phimosis/BXO,genitourinary,0.0556
+608,Other disorders of male genital organs,genitourinary,0.018
+617,"Disorders secondary to childbirth, surgery, trauma",genitourinary,0.0196
+625,Pain and other symptoms associated with female genital organs,genitourinary,0.063
+626,Disorders of menstruation and other abnormal bleeding from female genital tract,genitourinary,0.0144
+626.1,Irregular menstrual cycle/bleeding,genitourinary,0.0271
+626.11,Absent or infrequent menstruation,genitourinary,0.0193
+626.12,Excessive or frequent menstruation,genitourinary,0.0138
+626.13,Irregular menstrual cycle,genitourinary,0.0185
+626.2,Dysmenorrhea,genitourinary,0.0224
+637,Short gestation; low birth weight; and fetal growth retardation,pregnancy complications,0.2753
+656,Other perinatal conditions of fetus or newborn,pregnancy complications,0.2313
+656.2,Respiratory conditions of fetus and newborn,pregnancy complications,0.1227
+656.26,Transitory tachypnea or apnea of newborn,pregnancy complications,0.0409
+656.3,Endocrine and metabolic disturbances of fetus and newborn,pregnancy complications,0.1067
+656.4,Hemorrhage of fetus or newborn,pregnancy complications,0.0713
+656.5,Hematological disorders of newborn,pregnancy complications,0.0376
+656.6,Perinatal disorders of digestive system,pregnancy complications,0.0379
+656.7,Conditions involving the integument and temperature regulation of fetus and newborn,pregnancy complications,0.0323
+656.8,Perinatal jaundice,pregnancy complications,0.0357
+656.9,Neonatal bradycardia or tachycardia,pregnancy complications,0.0216
+657,Infections specific to the perinatal period,pregnancy complications,0.0451
+658,Maternal complication of pregnancy affecting fetus or newborn,pregnancy complications,0.0779
+661,Fetal distress and abnormal forces of labor,pregnancy complications,0.0978
+665,Obstetrical/birth trauma,pregnancy complications,0.0238
+681,Superficial cellulitis and abscess,dermatologic,0.0561
+681.1,Cellulitis and abscess of fingers/toes,dermatologic,0.024
+681.2,Cellulitis and abscess of face/neck,dermatologic,0.0216
+681.5,"Cellulitis and abscess of leg, except foot",dermatologic,0.0304
+681.7,Cellulitis and abscess of trunk,dermatologic,0.052
+686,Other local infections of skin and subcutaneous tissue,dermatologic,0.0348
+686.2,Impetigo,dermatologic,0.0276
+686.3,Pilonidal cyst,dermatologic,0.026
+686.4,Pyogenic granuloma,dermatologic,0.0232
+687,Symptoms affecting skin,dermatologic,0.0387
+687.1,Rash and other nonspecific skin eruption,dermatologic,0.1636
+687.2,"Localized superficial swelling, mass, or lump",dermatologic,0.0224
+687.4,Disturbance of skin sensation,dermatologic,0.0694
+689,Disorder of skin and subcutaneous tissue NOS,dermatologic,0.0641
+690.1,Seborrheic dermatitis,dermatologic,0.052
+691,Congenital anomalies of skin,dermatologic,0.0155
+694.2,Other dyschromia,dermatologic,0.0207
+695.9,Unspecified erythematous condition,dermatologic,0.0235
+698,Pruritus and related conditions,dermatologic,0.0312
+701,Other hypertrophic and atrophic conditions of skin,dermatologic,0.0274
+701.2,Scar conditions and fibrosis of skin,dermatologic,0.0188
+701.5,Abnormal granulation tissue,dermatologic,0.0929
+705.8,Hyperhidrosis,dermatologic,0.0141
+706.1,Acne,dermatologic,0.0473
+706.8,Other specified diseases of sebaceous glands,dermatologic,0.0337
+707.1,Decubitus ulcer,dermatologic,0.0724
+723.1,Torticollis,musculoskeletal,0.0846
+724.9,Other unspecified back disorders,musculoskeletal,0.1343
+727.7,Contracture of tendon (sheath),musculoskeletal,0.0857
+729,Other disorders of soft tissues,musculoskeletal,0.0699
+733,Other disorders of bone and cartilage,musculoskeletal,0.1103
+735,Acquired foot deformities,musculoskeletal,0.0268
+735.1,Flat foot,musculoskeletal,0.0481
+735.3,Hallux valgus (Bunion),musculoskeletal,0.0976
+736,Other acquired deformities of limbs,musculoskeletal,0.094
+736.3,Acquired deformities of hip,musculoskeletal,0.2026
+736.4,Genu valgum or varum (acquired),musculoskeletal,0.0326
+736.5,Acquired deformities of knee,musculoskeletal,0.0155
+736.6,Unequal leg length (acquired),musculoskeletal,0.0246
+737,Curvature of spine,musculoskeletal,0.0249
+737.1,Kyphosis (acquired),musculoskeletal,0.0392
+737.3,Kyphoscoliosis and scoliosis,musculoskeletal,0.4259
+738,Other acquired musculoskeletal deformity,musculoskeletal,0.0318
+739,Contracture of joint,musculoskeletal,0.2007
+741,Symptoms and disorders of the joints,musculoskeletal,0.296
+741.2,Stiffness of joint,musculoskeletal,0.4715
+741.3,Difficulty in walking,musculoskeletal,0.0544
+741.4,Joint effusions,musculoskeletal,0.0357
+742.2,"Pathological, developmental or recurrent dislocation",musculoskeletal,0.0567
+742.9,Other derangement of joint,musculoskeletal,0.0898
+743.11,Osteoporosis NOS,musculoskeletal,0.0813
+743.2,Pathologic fracture,musculoskeletal,0.0229
+743.9,Osteopenia or other disorder of bone and cartilage,musculoskeletal,0.0152
+745,Pain in joint,musculoskeletal,0.2537
+747,Cardiac and circulatory congenital anomalies,congenital anomalies,0.0813
+747.1,Cardiac congenital anomalies,congenital anomalies,0.039
+747.11,Cardiac shunt/ heart septal defect,congenital anomalies,0.1277
+747.12,Valvular heart disease/ heart chambers,congenital anomalies,0.0362
+747.13,Congenital anomalies of great vessels,congenital anomalies,0.0987
+747.2,Congenital anomalies of peripheral vascular system,congenital anomalies,0.0191
+748,"Anomalies of respiratory system, congenital",congenital anomalies,0.1271
+749,Congenital anomalies of face and neck,congenital anomalies,0.1609
+749.1,Cleft palate,congenital anomalies,0.0166
+749.2,Congenital anomalies of skull and face bones,congenital anomalies,0.1036
+750,Digestive congenital anomalies,congenital anomalies,0.0196
+750.13,Congenital anomalies of mouth/tongue,congenital anomalies,0.0329
+750.21,Congenital anomalies of intestine,congenital anomalies,0.0249
+751.1,Congenital anomalies of genital organs,congenital anomalies,0.0205
+751.12,Congenital anomalies of male genital organs,congenital anomalies,0.0929
+751.21,Cystic kidney disease,congenital anomalies,0.0163
+751.22,Other specified congenital anomalies of kidney,congenital anomalies,0.0188
+751.3,Obstructive genitourinary defect,congenital anomalies,0.0182
+752,Nervous system congenital anomalies,congenital anomalies,0.0987
+752.11,Spina bifida,congenital anomalies,0.0224
+752.2,Other specified congenital anomalies of nervous system,congenital anomalies,0.3123
+753,Congenital anomalies of the eye,congenital anomalies,0.0169
+754,Congenital musculoskeletal deformities of spine,congenital anomalies,0.0216
+755.1,Congenital deformities of feet,congenital anomalies,0.1153
+755.6,"Other congenital anomalies of lower limb, including pelvic girdle",congenital anomalies,0.0387
+755.61,Congenital hip dysplasia and deformity,congenital anomalies,0.4052
+756,Other congenital musculoskeletal anomalies,congenital anomalies,0.0426
+756.5,Congenital osteodystrophies,congenital anomalies,0.016
+758.1,Chromosomal anomalies,congenital anomalies,0.1194
+759,Other and unspecified congenital anomalies,congenital anomalies,0.0857
+760,Back pain,symptoms,0.0931
+761,Cervicalgia,symptoms,0.0207
+770,Myalgia and myositis unspecified,symptoms,0.0252
+771,Musculoskeletal symptoms referable to limbs,symptoms,0.5108
+772,Symptoms of the muscles,symptoms,0.4768
+772.2,Spasm of muscle,symptoms,0.4046
+772.3,Muscle weakness,symptoms,0.7634
+773,Pain in limb,symptoms,0.1918
+78,Viral warts & HPV,infectious diseases,0.0199
+780,Hypothermia/Chills,symptoms,0.0373
+781,Symptoms involving nervous and musculoskeletal systems,symptoms,0.3781
+781.2,Abnormal posture,symptoms,0.56
+782.3,Edema,symptoms,0.0464
+782.6,Pallor and flushing,symptoms,0.016
+783,Fever of unknown origin,symptoms,0.3787
+783.1,Postprocedural fever,symptoms,0.0329
+785,Abdominal pain,symptoms,0.1979
+788,Syncope and collapse,symptoms,0.0246
+789,Nausea and vomiting,symptoms,0.3966
+79,Viral infection,infectious diseases,0.2844
+79.9,"Viremia, NOS",infectious diseases,0.1443
+790.6,Other abnormal blood chemistry,symptoms,0.0879
+790.9,Abnormal arterial blood gases,symptoms,0.0495
+793.2,"Nonspecific abnormal findings on radiological and other examination of other intrathoracic organs (echocardiogram, etc)",symptoms,0.0379
+797,Shock,symptoms,0.0343
+798,Malaise and fatigue,symptoms,0.44
+8,Intestinal infection,infectious diseases,0.0191
+8.52,Intestinal infection due to C. difficile,infectious diseases,0.0268
+8.6,Viral Enteritis,infectious diseases,0.0898
+80,Postoperative infection,infectious diseases,0.0661
+800,Fracture of lower limb,injuries & poisonings,0.021
+800.2,Fracture of unspecified part of femur,injuries & poisonings,0.0448
+800.3,Fracture of tibia and fibula,injuries & poisonings,0.0381
+801,Fracture of ankle and foot,injuries & poisonings,0.0459
+803.1,Fracture of humerus,injuries & poisonings,0.0199
+803.2,Fracture of radius and ulna,injuries & poisonings,0.0268
+803.3,Fracture of clavicle or scapula,injuries & poisonings,0.0166
+804,Fracture of hand or wrist,injuries & poisonings,0.031
+81,Infection/inflammation of internal prosthetic device; implant; and graft,infectious diseases,0.0218
+817,Concussion,injuries & poisonings,0.0196
+818,Intracranial hemorrhage (injury),injuries & poisonings,0.0188
+819,Skull and face fracture and other intercranial injury,injuries & poisonings,0.0898
+830,Dislocation,injuries & poisonings,0.2504
+840,Sprains and strains,injuries & poisonings,0.0246
+850,Hemorrhage or hematoma complicating a procedure,injuries & poisonings,0.0191
+853,Complication of colostomy or enterostomy,injuries & poisonings,0.0144
+854,"Complications of cardiac/vascular device, implant, and graft",injuries & poisonings,0.031
+858,Complication of internal orthopedic device,injuries & poisonings,0.021
+859,Complication due to other implant and internal device,injuries & poisonings,0.1559
+870,Open wounds of head; neck; and trunk,injuries & poisonings,0.0268
+870.3,Other open wound of head and face,injuries & poisonings,0.0641
+870.5,Open wound of lip and mouth,injuries & poisonings,0.021
+873,Broken tooth,injuries & poisonings,0.0174
+911,Blister,injuries & poisonings,0.0155
+912,Insect bite,injuries & poisonings,0.0199
+915,Superficial injury without mention of infection,injuries & poisonings,0.0923
+916,Contusion,injuries & poisonings,0.0871
+930,Allergic reaction to food,injuries & poisonings,0.1741
+939,Atopic/contact dermatitis due to other or unspecified,dermatologic,0.1777
+947,Urticaria,dermatologic,0.034
+949,"Allergies, other",injuries & poisonings,0.2103
+949.1,Diaper or napkin rash,injuries & poisonings,0.107
+960.1,Adverse effects of antibacterials (not penicillins),injuries & poisonings,0.1186
+960.2,Allergy/adverse effect of penicillin,injuries & poisonings,0.0862
+961,Poisoning by other anti-infectives,injuries & poisonings,0.0591
+961.1,Poisoning/allergy of sulfonamides,injuries & poisonings,0.0326
+965,"Poisoning by analgesics, antipyretics, and antirheumatics",injuries & poisonings,0.0509
+967,Adverse effects of sedatives or other central nervous system depressants and anesthetics,injuries & poisonings,0.06
+979,Adverse drug events and drug allergies,injuries & poisonings,0.2515
+994.2,Sepsis,injuries & poisonings,0.0221
+994.21,Septic shock,injuries & poisonings,0.055
