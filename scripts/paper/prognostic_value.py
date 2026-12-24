@@ -34,6 +34,8 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import RepeatedStratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
+from small_groups import combined_name, levels_to_combine
+
 CLUSTERS = ["A", "B", "C", "D", "E"]
 GMFCS = ["I", "II", "III", "IV", "V"]
 
@@ -174,11 +176,14 @@ def run(args: argparse.Namespace) -> None:
 
     # Mortality by cluster within GMFCS ------------------------------------------------
     strat = frame.groupby(["gmfcs", "cluster"])["death"].agg(["sum", "count"]).rename(columns={"sum": "deaths", "count": "n"})
-    strat["mortality"] = strat["deaths"] / strat["n"]
     strat = strat.reset_index()
-    # Small-cell suppression for sharing: hide deaths and mortality in groups below the minimum size.
-    strat["suppressed"] = strat["n"] < args.min_cell
-    strat.loc[strat["suppressed"], ["deaths", "mortality"]] = np.nan
+    # Groups below the minimum size are reported only as part of a combined group (see small_groups.py).
+    clusters, levels = levels_to_combine(frame.groupby(["cluster", "gmfcs"]).size().unstack(fill_value=0), args.min_cell)
+    if clusters:
+        hidden = strat["cluster"].isin(clusters) & strat["gmfcs"].isin(levels)
+        combined = strat[hidden].groupby("cluster", as_index=False)[["deaths", "n"]].sum().assign(gmfcs=combined_name(levels))
+        strat = pd.concat([strat[~hidden], combined], ignore_index=True)
+    strat["mortality"] = strat["deaths"] / strat["n"]
 
     tests_df = pd.DataFrame(tests)
     auc_df = pd.DataFrame(auc_rows)
@@ -228,7 +233,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--repeats", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--min-cell", type=int, default=40,
-                        help="Suppress deaths and mortality in cluster x GMFCS groups with fewer children than this")
+                        help="Combine cluster x GMFCS groups with fewer children than this")
     return parser.parse_args()
 
 

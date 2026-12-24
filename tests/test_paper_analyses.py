@@ -6,6 +6,7 @@ All inputs are small synthetic arrays; no controlled data is needed.
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ import pandas as pd
 import pytest
 
 PAPER_DIR = Path(__file__).resolve().parents[1] / "scripts" / "paper"
+sys.path.insert(0, str(PAPER_DIR))  # the scripts import small_groups.py from their own folder
 
 
 def _load(name: str):

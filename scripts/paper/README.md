@@ -22,6 +22,7 @@ They need the controlled reference files under `data/`, which are not in this re
 | `prognostic_value.py` | Mortality (Firth logistic regression) and care use with GMFCS, clusters and both |
 | `data_release_audit.py` | Disclosure-risk audit and the de-identified controlled-access matrix (never commit its output) |
 | `build_supplementary_tables.py` | Collects the aggregate tables into one workbook |
+| `small_groups.py` | Helper: combines cluster × GMFCS groups under 40 children in tables and figures, so they can't be worked out from the totals |
 | `make_paper_figures.py` | All figures; curated figure annotations are read from `data/reference/` |
 
 `run_all.sh` also runs the PEDSnet transfer analyses in [`../pedsnet/`](../pedsnet), if their inputs exist. It applies the released models in [`models/`](../../models) and never retrains them.
@@ -31,4 +32,4 @@ They need the controlled reference files under `data/`, which are not in this re
 - Cluster labels and GMFCS levels are read from the reference supplement, not from the AnnData `subtype` column.
 - Normalization matches the reference analysis: per-patient total-count scaling to 10⁴, then log(1 + x).
 - Random steps use seed 0, or seed 0 plus the run index for repeated runs.
-- Results by cluster × GMFCS group are suppressed below a minimum group size (`--min-cell`).
+- Cluster × GMFCS groups under 40 children are never shown alone. The limit is `MIN_GROUP` in `small_groups.py`.

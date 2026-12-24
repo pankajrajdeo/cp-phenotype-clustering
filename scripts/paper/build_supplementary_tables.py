@@ -2,8 +2,8 @@
 """Assemble the supplementary tables (S5-S15) into one Excel workbook plus CSVs.
 
 Reads the outputs of the other scripts in scripts/paper/ and writes aggregate tables only
-(no patient-level rows). Outcome results by cluster x GMFCS group are already suppressed
-for small groups by prognostic_value.py.
+(no patient-level rows). Cluster x GMFCS groups under 40 children appear only as part of a
+combined group (small_groups.py).
 """
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 
 import pandas as pd
+
+from small_groups import MIN_GROUP, combine, row_percent_labels
 
 TRANSFORMS = {"raw_binary": "Binary", "lognorm_1e4_log1p": "Normalized (10^4, log1p)"}
 VARIANCE_COLUMNS = {
@@ -70,8 +72,8 @@ def run(args: argparse.Namespace) -> None:
     add("S7b_25_subcluster_errors",
         pd.DataFrame(list(meta["subcluster_error_decomposition"].items()), columns=["Outcome", "Share of children"]).round(4),
         "25-subcluster predictions split into A–E and GMFCS parts", "subcluster_placement_accuracy.py")
-    add("S7c_GMFCS_confusion", pd.read_csv(place / "gmfcs_confusion.csv"),
-        "Recorded vs predicted GMFCS level (counts). Figure 7b", "subcluster_placement_accuracy.py")
+    add("S7c_GMFCS_confusion", row_percent_labels(pd.read_csv(place / "gmfcs_confusion.csv", index_col=0)).reset_index(),
+        "Recorded (rows) vs predicted GMFCS level, % of row; < marks fewer than 10 children. Figure 7b", "subcluster_placement_accuracy.py")
 
     assoc_dir = reports / "ae_gmfcs_association"
     assoc = json.loads((assoc_dir / "ae_gmfcs_association.json").read_text())
@@ -86,10 +88,20 @@ def run(args: argparse.Namespace) -> None:
         stats_rows += [(f"{label}: accuracy", round(assoc[key]["accuracy"], 3)),
                        (f"{label}: most-frequent-class baseline", round(assoc[key]["no_information_baseline"], 3)),
                        (f"{label}: Goodman–Kruskal λ", round(assoc[key]["goodman_kruskal_lambda"], 3))]
-    add("S8a_AE_by_GMFCS_counts", pd.read_csv(assoc_dir / "ae_by_gmfcs_counts.csv"),
-        "Children in each A–E x GMFCS subcluster. Figure 3a", "ae_gmfcs_association.py")
-    add("S8b_AE_by_GMFCS_percent", pd.read_csv(assoc_dir / "ae_by_gmfcs_row_percent.csv"),
-        "GMFCS composition of each cluster (%)", "ae_gmfcs_association.py")
+    counts = pd.read_csv(assoc_dir / "ae_by_gmfcs_counts.csv", index_col=0)
+    shown = combine(counts)
+    merged = [c for c in shown.columns if c not in counts.columns]
+
+    def label_hidden(frame: pd.DataFrame) -> pd.DataFrame:
+        frame = frame.astype(object)
+        frame[merged] = frame[merged].fillna("")
+        return frame.fillna(f"in {merged[0]}" if merged else "").reset_index()
+
+    note = "clusters with a group under 40 children show the higher levels combined"
+    add("S8a_AE_by_GMFCS_counts", label_hidden(shown), f"Children in each A–E x GMFCS subcluster; {note}. Figure 3a",
+        "ae_gmfcs_association.py")
+    add("S8b_AE_by_GMFCS_percent", label_hidden((shown.div(counts.sum(axis=1), axis=0) * 100).round(1)),
+        f"GMFCS composition of each cluster (%); {note}", "ae_gmfcs_association.py")
     add("S8c_association", pd.DataFrame(stats_rows, columns=["Statistic", "Value"]),
         "Association and cross-prediction between A–E and GMFCS", "ae_gmfcs_association.py")
     eta = pd.read_csv(assoc_dir / "eta2_by_grouping.csv")
@@ -127,7 +139,7 @@ def run(args: argparse.Namespace) -> None:
             "Care use (log encounters): R² by model", "prognostic_value.py")
         strat = pd.read_csv(prog / "mortality_by_gmfcs_and_cluster.csv").round(4)
         add("S10e_mortality_by_subcluster", strat,
-            "Mortality by cluster within GMFCS level; groups under 40 children suppressed. Figure 9b", "prognostic_value.py")
+            "Mortality by cluster within GMFCS level; groups under 40 children are shown only in a combined group. Figure 9b", "prognostic_value.py")
 
     contrast = reports / "contrast_feature_curves"
     if (contrast / "summary.json").exists():
@@ -168,8 +180,8 @@ def run(args: argparse.Namespace) -> None:
             columns=["Measure", "Value"]),
             "Paper cohort linked to the CCHMC PEDSnet copy by the official crosswalk; frozen A-E model vs published cluster. Figure S3",
             "pedsnet/link_and_compare.py")
-        add("S14b_pedsnet_confusion", pd.read_csv(official / "paper_vs_model_confusion.csv"),
-            "Published cluster (rows) vs frozen model on the PEDSnet record (columns), counts", "pedsnet/link_and_compare.py")
+        add("S14b_pedsnet_confusion", row_percent_labels(pd.read_csv(official / "paper_vs_model_confusion.csv", index_col=0)).reset_index(),
+            "Published cluster (rows) vs frozen model on the PEDSnet record (columns), % of row; < marks fewer than 10 children", "pedsnet/link_and_compare.py")
     newk = reports / "pedsnet_new_children"
     if (newk / "summary.json").exists():
         ns = json.loads((newk / "summary.json").read_text())
@@ -202,7 +214,7 @@ def run(args: argparse.Namespace) -> None:
         r = audit["release_file"]
         rows = [
             ("Children", r["n_records"]), ("Phecodes (plus an unmapped-diagnosis indicator)", r["n_phecodes"] - 1),
-            ("Smallest cluster x GMFCS group (5 levels)", r["full_gmfcs_min_subgroup"]),
+            ("Cluster x GMFCS groups under 40 children (5 levels)", int((counts < MIN_GROUP).to_numpy().sum())),
             ("Smallest cluster x GMFCS group (I, II, III–V)", r["collapsed_gmfcs_min_subgroup"]),
             ("Children with a unique Phecode profile", r["records_unique_on_phecode_profile"]),
             (f"Phecodes recorded in fewer than {audit['min_group_size_commitment']} children",

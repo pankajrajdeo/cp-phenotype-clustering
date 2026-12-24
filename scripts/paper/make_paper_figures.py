@@ -28,6 +28,8 @@ import pandas as pd  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
 from sklearn.decomposition import PCA  # noqa: E402
 
+from small_groups import MIN_COUNT, MIN_GROUP, combine, combined_name, levels_to_combine, row_percent_labels  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Style. Palette slots validated with the dataviz validator (light surface):
 # categorical A-E passes lightness, chroma, adjacent CVD (worst dE 11.8) and
@@ -307,18 +309,19 @@ def figure2(data: Data, out: Path) -> None:
 # ---------------------------------------------------------------------------
 def figure3(data: Data, out: Path) -> None:
     counts = pd.read_csv(data.reports / "ae_gmfcs_association/ae_by_gmfcs_counts.csv", index_col=0)[GMFCS]
-    total = counts.sum(axis=0).rename("All")
-    table = pd.concat([total.to_frame().T, counts])
-    pct = table.div(table.sum(axis=1), axis=0) * 100
+    table = pd.concat([counts.sum(axis=0).rename("All").to_frame().T, counts])
+    shown = pd.concat([table.loc[["All"]], combine(counts)]).astype(float)  # small groups only as part of a combined group
+    pct = shown.div(table.sum(axis=1), axis=0).fillna(0) * 100
+    merged = [c for c in shown.columns if c not in GMFCS]
     eta = pd.read_csv(data.reports / "ae_gmfcs_association/eta2_by_grouping.csv")
     assoc = json.loads((data.reports / "ae_gmfcs_association/ae_gmfcs_association.json").read_text())
 
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(FULL_WIDTH, FULL_WIDTH * 0.40), gridspec_kw={"width_ratios": [1.55, 1]})
     x = np.arange(len(pct))
     bottom = np.zeros(len(pct))
-    for g in GMFCS:
+    for g in GMFCS + merged:
         vals = pct[g].to_numpy()
-        ax.bar(x, vals, bottom=bottom, width=0.72, color=GMFCS_COLORS[g], edgecolor=SURFACE, linewidth=1.0, label=g)
+        ax.bar(x, vals, bottom=bottom, width=0.72, color=GMFCS_COLORS.get(g, "#7d8894"), edgecolor=SURFACE, linewidth=1.0, label=g)
         for i, (v, b) in enumerate(zip(vals, bottom)):
             if v >= 6:
                 ax.text(x[i], b + v / 2, f"{v:.0f}%", ha="center", va="center", fontsize=5.8,
@@ -426,7 +429,7 @@ def figure4(data: Data, out: Path) -> None:
 # ---------------------------------------------------------------------------
 # Figure 5: Phecode prevalence across the 25 A-E x GMFCS subclusters
 # ---------------------------------------------------------------------------
-def figure5(data: Data, out: Path, min_cell: int = 40) -> None:
+def figure5(data: Data, out: Path, min_cell: int = MIN_GROUP) -> None:
     rows = pd.read_csv(data.root / "data/reference/figure5_phecode_rows.csv").sort_values("order")
     sup = pd.read_csv(data.root / "data/original_reference/cluster/cp_cluster_sup_v4.csv", low_memory=False)
     sup = sup[sup["PERSON_ID"].astype(str).str.strip() != "phe_chapter"]
@@ -440,6 +443,8 @@ def figure5(data: Data, out: Path, min_cell: int = 40) -> None:
     prev = presence.groupby(groups.to_numpy()).mean().reindex(order).T.to_numpy() * 100  # rows x 25
     suppressed = (sizes < min_cell).to_numpy()
     prev[:, suppressed] = np.nan
+    size_table = pd.DataFrame(sizes.to_numpy().reshape(5, 5), index=CLUSTERS, columns=GMFCS)
+    small_clusters, small_levels = levels_to_combine(size_table, min_cell)
 
     n_rows = len(rows)
     fig = plt.figure(figsize=(FULL_WIDTH, 0.092 * n_rows + 1.55))
@@ -452,10 +457,16 @@ def figure5(data: Data, out: Path, min_cell: int = 40) -> None:
     ax_lab = fig.add_subplot(gs[3, 1], sharey=ax)
     x = np.arange(25)
 
-    ax_n.bar(x, sizes.to_numpy(), width=0.8, color=[NEUTRAL if s else "#4d4d4d" for s in suppressed])
-    for xi, s in zip(x, suppressed):
-        if s:
-            ax_n.text(xi, 15, f"<{min_cell}", rotation=90, ha="center", va="bottom", fontsize=5, color=TEXT_2)
+    # Where a group is too small to show, the size of the combined group is drawn across its columns.
+    for i, cl in enumerate(CLUSTERS):
+        for j, g in enumerate(GMFCS):
+            if not (cl in small_clusters and g in small_levels):
+                ax_n.bar(5 * i + j, size_table.loc[cl, g], width=0.8, color="#4d4d4d")
+        if cl in small_clusters:
+            n, k = size_table.loc[cl, small_levels].sum(), len(small_levels)
+            middle = 5 * i + 5 - (k + 1) / 2
+            ax_n.bar(middle, n, width=k - 0.2, color=NEUTRAL)
+            ax_n.text(middle, n + 12, combined_name(small_levels), ha="center", va="bottom", fontsize=5, color=TEXT_2)
     ax_n.set_ylabel("Children", fontsize=6)
     ax_n.tick_params(axis="x", bottom=False, labelbottom=False)
     ax_n.tick_params(axis="y", labelsize=5.5)
@@ -623,13 +634,13 @@ def figure7(data: Data, out: Path) -> None:
     ax.set_title("Placement from diagnosis codes alone", loc="left")
     panel_label(ax, "a", -0.24)
 
-    row = conf.div(conf.sum(axis=1), axis=0) * 100
+    row, labels = (conf.where(conf >= MIN_COUNT, 0).div(conf.sum(axis=1), axis=0) * 100).round(), row_percent_labels(conf)
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("seq", SEQ)
     bx.imshow(row.to_numpy(), cmap=cmap, vmin=0, vmax=100, aspect="equal")
     for i in range(5):
         for j in range(5):
             v = row.iat[i, j]
-            bx.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6, color="white" if v >= 50 else TEXT)
+            bx.text(j, i, labels.iat[i, j], ha="center", va="center", fontsize=6, color="white" if v >= 50 else TEXT)
     bx.set_xticks(range(5), GMFCS)
     bx.set_yticks(range(5), GMFCS)
     bx.set_xlabel("Predicted GMFCS level")
@@ -803,18 +814,22 @@ def figure9(data: Data, out: Path) -> None:
     panel_label(ax, "a", -0.22)
 
     width = 0.15
+    combined = [g for g in strat["gmfcs"].unique() if g not in GMFCS]  # small groups, shown only together
+    levels = GMFCS + combined
     for j, cl in enumerate(CLUSTERS):
-        part = strat[strat["cluster"] == cl].set_index("gmfcs").reindex(GMFCS)
-        bx.bar(np.arange(5) + (j - 2) * width, part["mortality"] * 100, width=width, color=CLUSTER_COLORS[cl],
+        part = strat[strat["cluster"] == cl].set_index("gmfcs").reindex(levels)
+        bx.bar(np.arange(len(levels)) + (j - 2) * width, part["mortality"] * 100, width=width, color=CLUSTER_COLORS[cl],
                edgecolor=SURFACE, linewidth=0.4, label=f"Cluster {cl}")
-    bx.set_xticks(np.arange(5), [f"GMFCS {g}" for g in GMFCS])
+    bx.set_xticks(np.arange(len(levels)), GMFCS + [f"{g}\n({' and '.join(strat.loc[strat['gmfcs'] == g, 'cluster'])})" for g in combined])
+    bx.set_xlabel("GMFCS level")
     bx.set_ylabel("Mortality (%)")
     y_grid(bx)
     bx.legend(loc="upper left", ncol=1, handlelength=1.0, handleheight=0.9)
-    hidden = strat[strat["suppressed"]]
-    for _, row in hidden.iterrows():
-        j, g = CLUSTERS.index(row["cluster"]), GMFCS.index(row["gmfcs"])
-        bx.text(g + (j - 2) * width, 0.3, "\u2013", ha="center", va="bottom", fontsize=6, color=TEXT_2)
+    reported = set(zip(strat["cluster"], strat["gmfcs"]))
+    for j, cl in enumerate(CLUSTERS):
+        for i, g in enumerate(GMFCS):
+            if (cl, g) not in reported:
+                bx.text(i + (j - 2) * width, 0.3, "\u2013", ha="center", va="bottom", fontsize=6, color=TEXT_2)
     bx.set_title("Mortality by cluster within each GMFCS level", loc="left")
     panel_label(bx, "b", -0.1)
     fig.tight_layout(w_pad=2.0)
@@ -868,7 +883,7 @@ def figure10(data: Data, out: Path) -> None:
     cx.text(2, 12, "p = 0.05", fontsize=5.6, color=TEXT_2)
     cx.set_xlabel("GMFCS levels affected (%)")
     cx.set_ylabel("Mortality information added by A–E (χ²)")
-    cx.set_ylim(0, None)
+    cx.set_ylim(0, 290)  # room for the legend above the lines
     cx.legend(loc="upper left", fontsize=5.6, handlelength=1.2)
     cx.set_title("A–E value with noisy or missing GMFCS", loc="left")
     y_grid(cx)
@@ -939,13 +954,13 @@ def figure_s3(data: Data, out: Path) -> None:
     y_grid(ax)
     panel_label(ax, "a", -0.3)
 
-    row = conf.div(conf.sum(axis=1), axis=0) * 100
+    row, labels = (conf.where(conf >= MIN_COUNT, 0).div(conf.sum(axis=1), axis=0) * 100).round(), row_percent_labels(conf)
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("seq", SEQ)
     bx.imshow(row.to_numpy(), cmap=cmap, vmin=0, vmax=100)
     for i in range(5):
         for j in range(5):
             v = row.iat[i, j]
-            bx.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.2, color="white" if v >= 50 else TEXT)
+            bx.text(j, i, labels.iat[i, j], ha="center", va="center", fontsize=6.2, color="white" if v >= 50 else TEXT)
     bx.set_xticks(range(5), CLUSTERS)
     bx.set_yticks(range(5), CLUSTERS)
     bx.tick_params(length=0)
