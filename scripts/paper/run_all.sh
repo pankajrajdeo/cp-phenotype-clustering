@@ -52,6 +52,11 @@ echo "[6c] PEDSnet transfer with the released models"
 if [ -f data/raw/cchmc_pedsnet/cohort.parquet ] && [ -f data/reference/pedsnet_id_pairs.csv ]; then
   $PY scripts/pedsnet/link_and_compare.py
   $PY scripts/pedsnet/new_children_profile.py
+  if [ -f data/raw/cchmc_pedsnet/dated_diagnoses.parquet ]; then
+    $PY scripts/pedsnet/landmark_new_children.py
+  else
+    echo "Skipped the early-record analysis in new children: run scripts/pedsnet/extract_dated_records.py first (database access)"
+  fi
 else
   echo "Skipped: needs the PEDSnet extract and data/reference/pedsnet_id_pairs.csv (scripts/pedsnet/build_id_pairs.py)"
 fi

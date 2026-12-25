@@ -58,7 +58,7 @@ Letters follow cluster size, and B and E were then swapped for publication. Two 
 | --- | --- |
 | `scripts/paper/` | Manuscript analyses, run in order by `run_all.sh`. Each writes to `outputs/reports/<name>/`; `build_supplementary_tables.py` and `make_paper_figures.py` then read those reports. |
 | `scripts/model/` | Train and apply the classifiers. `prepare_input.py` and `apply_model.*` don't need the package. |
-| `scripts/pedsnet/` | `build_id_pairs.py` gets the official ID pairs, `link_and_compare.py` compares the same children in both sources, and `new_children_profile.py` describes children who weren't in the reference cohort. |
+| `scripts/pedsnet/` | `build_id_pairs.py` gets the official ID pairs, `link_and_compare.py` compares the same children in both sources, `new_children_profile.py` describes children who weren't in the reference cohort, and `landmark_new_children.py` repeats the early-record analysis in them (it needs `extract_dated_records.py` first). |
 | `site_kit/` | Workflow 3 packaged for a PEDSnet site on Trino. |
 
 Shared code between scripts: `ae_explained_variance_by_prevalence.py` and `ae_gmfcs_association.py` hold helpers that most paper, model and PEDSnet scripts import. Changing them affects all of those.
@@ -83,5 +83,5 @@ For another Oracle site, copy `cchmc.yaml` and change the table names and paths.
 `tests/` uses made-up data only, and GitHub runs it on Python 3.11 for every push to `main` and every pull request.
 
 - **Covered:** Phecode mapping, matrix building, extraction, GMFCS parsing, a small clustering run, enrichment, group-size checks, the reference matrix rebuild and label matching, helpers in the paper scripts, the model scripts (Python and R give the same answer), and the site kit from its SQL to its summary tables.
-- **Not covered:** `artifacts.py`, `db.py`, most of the command line, the full comparison report, and `scripts/pedsnet/`.
+- **Not covered:** `artifacts.py`, `db.py`, most of the command line, the full comparison report, and most of `scripts/pedsnet/`.
 - The site kit's SQL is tested by translating it to DuckDB. The R test is skipped if R isn't installed.

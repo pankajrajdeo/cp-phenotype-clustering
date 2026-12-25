@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble Table 1 and the supplementary tables (S1, S2, S5-S16) into one Excel workbook plus CSVs.
+"""Assemble Table 1 and the supplementary tables (S1, S2, S5-S17) into one Excel workbook plus CSVs.
 
 Reads the outputs of the other scripts in scripts/paper/ and writes aggregate tables only
 (no patient-level rows). Cluster x GMFCS groups under 40 children appear only as part of a
@@ -220,6 +220,17 @@ def run(args: argparse.Namespace) -> None:
             ("S16e_later_new_diagnoses", "new_diagnoses", "First-time diagnoses after the first two years (Holm-corrected over six)"),
             ("S16f_when_cluster_shows", "emergence", "Share of children already in their published cluster, by years of records. Figure S5c")]:
             add(name, pd.read_csv(early / f"{file}.csv").round(4), content, "landmark_prognosis.py")
+
+    # S17: the same analysis in PEDSnet children who are not in the paper
+    again = reports / "landmark_new_children"
+    if (again / "tests.csv").exists():
+        for name, file, content in [
+            ("S17a_new_children_tests", "tests", "PEDSnet children not in the study cohort: does the cluster from the early record add to age, sex, predicted GMFCS and diagnosis count? Last row: the study cohort with PEDSnet's longer follow-up"),
+            ("S17b_effect_by_cluster", "posthoc_cluster_effects", "Post hoc: hazard ratio for later death, each cluster vs A, in both groups and pooled"),
+            ("S17c_discrimination", "discrimination", "Cross-validated C-index for later death, PEDSnet children not in the study cohort"),
+            ("S17d_mortality", "mortality_by_early_cluster", "Mortality after the first two years of records, by cluster at that time. Fewer than 10 deaths: hidden"),
+            ("S17e_later_new_diagnoses", "new_diagnoses", "First-time diagnoses after the first two years (Holm-corrected over six)")]:
+            add(name, pd.read_csv(again / f"{file}.csv").round(4), content, "../pedsnet/landmark_new_children.py")
 
     cohort = reports / "cohort_tables"
     if cohort.exists():
