@@ -8,10 +8,10 @@ repository-code: "https://github.com/pankajrajdeo/cp-phenotype-clustering"
 authors:
   - family-names: Lu
     given-names: P.
-  - family-names: Bhatnagar
-    given-names: S.
   - family-names: Rajdeo
     given-names: Pankaj
+  - family-names: Bhatnagar
+    given-names: S.
   - family-names: Mitelpunkt
     given-names: A.
   - family-names: Aronow
