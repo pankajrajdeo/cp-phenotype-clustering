@@ -24,6 +24,7 @@ They need the controlled reference files under `data/`, which are not in this re
 | `data_release_audit.py` | Disclosure-risk audit and the de-identified controlled-access matrix (never commit its output) |
 | `build_cohort_tables.py` | Table 1, the Phecode group table (S1) and prevalence by cluster and GMFCS (S2), with small groups combined |
 | `build_supplementary_tables.py` | Collects the aggregate tables into one workbook |
+| `display_names.py` | Helper: corrects the spelling of diagnosis names in figures and tables |
 | `small_groups.py` | Helper: combines cluster × GMFCS groups under 40 children in tables and figures, so they can't be worked out from the totals |
 | `make_paper_figures.py` | All figures; curated figure annotations are read from `data/reference/` |
 

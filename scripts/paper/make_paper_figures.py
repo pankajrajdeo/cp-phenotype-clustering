@@ -28,6 +28,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
 from sklearn.decomposition import PCA  # noqa: E402
 
+from display_names import display_name  # noqa: E402
 from small_groups import MIN_COUNT, MIN_GROUP, combine, combine_totals, combined_name, hide_small, levels_to_combine, row_percent_labels  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -100,17 +101,6 @@ def save(fig: plt.Figure, out_dir: Path, name: str) -> None:
 
 
 # Names as they appear in the Phecode map, and how the figures print them.
-DISPLAY_NAMES = {
-    "Develomental delays and disorders": "Developmental delays and disorders",
-    "Mental retardation": "Intellectual disability",
-}
-
-
-def display_name(name: str) -> str:
-    name = str(name).strip()
-    return DISPLAY_NAMES.get(name, name).replace("Orthopaedic", "Orthopedic")
-
-
 def panel_label(ax, letter: str, x: float = -0.12, y: float = 1.04) -> None:
     ax.text(x, y, letter, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom", ha="left")
 
@@ -194,7 +184,7 @@ def figure1(data: Data, out: Path) -> None:
 
     # Step 1 -----------------------------------------------------------------
     y1, h1 = 0.735, 0.250
-    _stage_band(ax, y1, h1, "1  Data extraction, harmonization and matrix construction", stage_colors[0])
+    _stage_band(ax, y1, h1, "1  Data extraction, harmonization, and matrix construction", stage_colors[0])
     bw, bh, by = 0.163, 0.160, y1 + 0.025
     xs = [0.016, 0.211, 0.406, 0.601]
     _box(ax, xs[0], by, bw, bh, "Epic EHR", "Clinician-entered IMO terms\n(Epic Clarity); mapped to\nICD-9/10-CM by versioned\nIMO→ICD lookup tables")
@@ -263,8 +253,8 @@ def figure1(data: Data, out: Path) -> None:
     face3, edge3 = "#eff8f5", "#bfe0d6"
     bh3, bw3 = 0.120, 0.150
     row_a, row_b = y3 + 0.200, y3 + 0.040
-    _box(ax, 0.016, row_a, bw3, bh3, "Cluster exploration", "Demographics, care use\nand mortality", face3, edge3)
-    _box(ax, 0.178, row_a, bw3, bh3, "Signature Phecodes", "Prevalence, enrichment\nand SHAP attribution", face3, edge3)
+    _box(ax, 0.016, row_a, bw3, bh3, "Cluster exploration", "Demographics, care use,\nand mortality", face3, edge3)
+    _box(ax, 0.178, row_a, bw3, bh3, "Signature Phecodes", "Prevalence, enrichment,\nand SHAP attribution", face3, edge3)
     _box(ax, 0.340, row_a, bw3, bh3, "Phecode groups", "Level 1 groups and\nlevel 2 subgroups", face3, edge3)
     _box(ax, 0.016, row_b, 0.474, bh3, "GMFCS stratification (post hoc)",
          "Each A–E cluster split by GMFCS level I–V\n→ 25 cluster-by-severity subclusters", face3, edge3)
@@ -274,7 +264,7 @@ def figure1(data: Data, out: Path) -> None:
     bw4 = 0.152
     xs4 = [0.521, 0.681, 0.841]
     _box(ax, xs4[0], row_a, bw4, bh3, "PCA variance", "Variance retained by\nthe first 15 and 50 PCs", face4, edge4)
-    _box(ax, xs4[1], row_a, bw4, bh3, "Between-group η²", "Variance explained by\nA–E, GMFCS and\nthe 25 subclusters", face4, edge4)
+    _box(ax, xs4[1], row_a, bw4, bh3, "Between-group η²", "Variance explained by\nA–E, GMFCS, and\nthe 25 subclusters", face4, edge4)
     _box(ax, xs4[2], row_a, bw4, bh3, "Prevalence filter", "Repeated with rare\nPhecodes removed\n(≥50 to ≥600 patients)", face4, edge4)
     _box(ax, xs4[0], row_b, 0.232, bh3, "A–E vs GMFCS association", "Cramér's V, ARI, NMI;\ncross-prediction (λ)", face4, edge4)
     _box(ax, xs4[0] + 0.240, row_b, 0.232, bh3, "Placement accuracy", "Cross-validated classifier:\nA–E, GMFCS, 25 subclusters", face4, edge4)
@@ -287,11 +277,16 @@ def figure1(data: Data, out: Path) -> None:
 # ---------------------------------------------------------------------------
 def figure2(data: Data, out: Path) -> None:
     coords = data.umap()
+    # Both panels show the same points, so panel b uses the combined levels: otherwise small groups could be counted.
+    combined, levels = levels_to_combine(pd.crosstab(coords["Cluster"], coords["GMFCS"])[GMFCS])
+    shown = [g for g in GMFCS if g not in levels] + ([combined_name(levels)] if combined else [])
+    gmfcs_colors = {g: GMFCS_COLORS.get(g, GMFCS_COLORS["V"]) for g in shown}
+    coords = coords.assign(GMFCS=coords["GMFCS"].where(~coords["GMFCS"].isin(levels), shown[-1]))
     fig, axes = plt.subplots(1, 2, figsize=(FULL_WIDTH, FULL_WIDTH * 0.43))
     order = coords.sample(frac=1.0, random_state=0)  # random draw order so no group is hidden underneath
     for ax, key, colors, title in [
         (axes[0], "Cluster", CLUSTER_COLORS, "Multimorbidity cluster"),
-        (axes[1], "GMFCS", GMFCS_COLORS, "GMFCS level"),
+        (axes[1], "GMFCS", gmfcs_colors, "GMFCS level"),
     ]:
         ax.scatter(order.u1, order.u2, s=2.2, c=order[key].map(colors), linewidths=0, rasterized=True)
         ax.set_xticks([])
@@ -306,8 +301,8 @@ def figure2(data: Data, out: Path) -> None:
         axes[0].text(pts.u1.median(), pts.u2.median(), f"{cl}\nn = {counts[cl]:,}", ha="center", va="center",
                      fontsize=6.5, fontweight="bold", linespacing=1.1,
                      bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=CLUSTER_COLORS[cl], lw=0.8, alpha=0.92))
-    handles = [plt.Line2D([], [], marker="o", ls="", ms=4.5, color=GMFCS_COLORS[g]) for g in GMFCS]
-    axes[1].legend(handles, GMFCS, title="GMFCS", loc="center left",
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=4.5, color=gmfcs_colors[g]) for g in shown]
+    axes[1].legend(handles, shown, title="GMFCS", loc="center left",
                    bbox_to_anchor=(1.0, 0.5), title_fontsize=6.5, handletextpad=0.3)
     panel_label(axes[0], "a", -0.06)
     panel_label(axes[1], "b", -0.06)

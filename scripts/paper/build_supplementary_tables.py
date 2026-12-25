@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from display_names import display_name
 from small_groups import MIN_COUNT, MIN_GROUP, combine, hide_small, row_percent_labels, upper_limit
 
 TRANSFORMS = {"raw_binary": "Binary", "lognorm_1e4_log1p": "Normalized (10^4, log1p)"}
@@ -152,7 +153,7 @@ def run(args: argparse.Namespace) -> None:
         add("S12a_contrast_features", pd.DataFrame(rows).round(4),
             "Phecodes needed per cluster contrast: AUC with top-1/5/20 and all Phecodes; k reaching 95% of max AUC. Figure 10a",
             "contrast_feature_curves.py")
-        add("S12b_contrast_top_features", pd.read_csv(contrast / "top_features_by_contrast.csv"),
+        add("S12b_contrast_top_features", pd.read_csv(contrast / "top_features_by_contrast.csv").assign(phenotype=lambda d: d["phenotype"].map(display_name, na_action="ignore")),
             "Ten most different Phecodes per contrast, with prevalence in each group", "contrast_feature_curves.py")
     vocab_rows = []
     for folder, name in [("phecode", "Phecode"), ("icd10cm", "ICD-10-CM"), ("snomed", "SNOMED CT")]:

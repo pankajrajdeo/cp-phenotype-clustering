@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from display_names import display_name
 from small_groups import MIN_COUNT, MIN_GROUP, combined_name, levels_to_combine
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,12 +66,12 @@ def median_row(name: str, values: pd.Series, clusters: pd.Series, d: int = 1) ->
 def table1(demo: pd.DataFrame, clusters: pd.Series) -> pd.DataFrame:
     years = demo["VISIT_LENGTH"] / 365.25
     born, cp = (pd.to_datetime(demo[c], format="mixed") for c in ("BIRTH_DATETIME", "CP_DX_DATE"))
-    race = demo["RACE_SOURCE_VALUE"].map({"White": "White", "Black or African American": "Black"}).fillna("Asian, multiracial or other")
+    race = demo["RACE_SOURCE_VALUE"].map({"White": "White", "Black or African American": "Black"}).fillna("Asian, multiracial, or other")
     female = demo["GENDER_SOURCE_VALUE"].map({"Female": "Female", "Male": "Male"})
     gmfcs = demo["GMFCS_M"].replace({"III": "GMFCS III–V", "IV": "GMFCS III–V", "V": "GMFCS III–V", "I": "GMFCS I", "II": "GMFCS II"})
     died = demo["DEATH_DATE"].notna().map({True: "Died", False: "Alive"})
     rows = [r for r in count_rows(female, clusters, ["Female", "Male"]) if r["Characteristic"] == "Female"]
-    rows += count_rows(race, clusters, ["White", "Black", "Asian, multiracial or other"])
+    rows += count_rows(race, clusters, ["White", "Black", "Asian, multiracial, or other"])
     rows += count_rows(gmfcs, clusters, ["GMFCS I", "GMFCS II", "GMFCS III–V"])
     rows += count_rows(died, clusters, ["Died"], check=False)  # an outcome, not a group; see the package README
     rows += [median_row("Visits", demo["NUM_VISITS_TOTAL_FILTERED"], clusters, d=0), median_row("Years of care", years, clusters),
@@ -112,6 +113,7 @@ def main() -> None:
                        "Multimorbidity group (Level 1)": broad["Comorbidity"].reindex(title).to_numpy(),
                        "Figure 5 pattern (Level 2)": fig5["pattern"].reindex(title).map(lambda v: f"P{int(v)}" if pd.notna(v) else None).to_numpy(),
                        "Figure 5 group (Level 2)": fig5["phecode_group"].reindex(title).to_numpy()})
+    s1["Name"] = s1["Name"].map(display_name, na_action="ignore")
     s1.to_csv(args.out / "S1_phecode_groups.csv", index=False)
 
     sizes = pd.crosstab(clusters, demo["GMFCS_M"]).reindex(index=CLUSTERS, columns=GMFCS)
@@ -130,6 +132,7 @@ def main() -> None:
                 raise ValueError(f"{name} has fewer than {MIN_GROUP} children")
             s2[f"{name} (%)"] = [share_label(int(n), int(mask.sum())) for n in x[mask.to_numpy()].sum()]
     s2 = pd.DataFrame(s2)
+    s2["Name"] = s2["Name"].map(display_name, na_action="ignore")
     s2.to_csv(args.out / "S2_phecode_prevalence.csv", index=False)
     print(t1.to_string(index=False))
     print(f"S1: {s1.shape}, named {s1['Name'].notna().sum()}, Level 1 {s1.iloc[:, 3].notna().sum()}, Level 2 {s1.iloc[:, 5].notna().sum()}; S2: {s2.shape}")
