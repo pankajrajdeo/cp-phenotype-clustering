@@ -99,6 +99,18 @@ def save(fig: plt.Figure, out_dir: Path, name: str) -> None:
     print(f"wrote {name}", flush=True)
 
 
+# Names as they appear in the Phecode map, and how the figures print them.
+DISPLAY_NAMES = {
+    "Develomental delays and disorders": "Developmental delays and disorders",
+    "Mental retardation": "Intellectual disability",
+}
+
+
+def display_name(name: str) -> str:
+    name = str(name).strip()
+    return DISPLAY_NAMES.get(name, name).replace("Orthopaedic", "Orthopedic")
+
+
 def panel_label(ax, letter: str, x: float = -0.12, y: float = 1.04) -> None:
     ax.text(x, y, letter, transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom", ha="left")
 
@@ -215,7 +227,7 @@ def figure1(data: Data, out: Path) -> None:
     xs2 = [0.016, 0.170, 0.324, 0.478]
     _box(ax, xs2[0], by2, bw2, bh2, "Normalization", "Counts scaled to $10^4$\nper patient,\nthen log(1 + x)", face2, edge2)
     _box(ax, xs2[1], by2, bw2, bh2, "PCA", f"50 components;\nfirst 15 build the graph\n({pc15_variance:.1%} of variance)", face2, edge2)
-    _box(ax, xs2[2], by2, bw2, bh2, "Patient graph", "k-nearest neighbours\n(k = 30, Euclidean),\nUMAP edge weights", face2, edge2)
+    _box(ax, xs2[2], by2, bw2, bh2, "Patient graph", "k-nearest neighbors\n(k = 30, Euclidean),\nUMAP edge weights", face2, edge2)
     _box(ax, xs2[3], by2, bw2, bh2, "Leiden", "Community detection\n(resolution 0.5)\n5 clusters, A–E", face2, edge2)
     for i in range(3):
         _arrow(ax, xs2[i] + bw2 + 0.004, by2 + bh2 / 2, xs2[i + 1] - 0.004, by2 + bh2 / 2)
@@ -411,7 +423,7 @@ def figure4(data: Data, out: Path) -> None:
         for yy, (name, header) in zip(y, entries):
             if header and yy < n - 1:
                 ax.axhline(yy + 0.5, color="#cfcfcf", linewidth=0.5)
-    axes[0].set_yticks(y, [name if header else name for name, header in entries], fontsize=5.8)
+    axes[0].set_yticks(y, [display_name(name) for name, _ in entries], fontsize=5.8)
     for label, (_, header) in zip(axes[0].get_yticklabels(), entries):
         if header:
             label.set_fontweight("bold")
@@ -504,7 +516,7 @@ def figure5(data: Data, out: Path, min_cell: int = MIN_GROUP) -> None:
     for i in range(1, n_rows):
         if patterns[i] != patterns[i - 1]:
             ax.axhline(i - 0.5, color="white", linewidth=1.6)
-    ax.set_yticks(np.arange(n_rows), rows["phecode"], fontsize=5.2)
+    ax.set_yticks(np.arange(n_rows), rows["phecode"].map(display_name), fontsize=5.2)
     ax.tick_params(axis="y", length=0)
     ax.tick_params(axis="x", bottom=False, labelbottom=False)
     for sp in ax.spines.values():
@@ -518,7 +530,7 @@ def figure5(data: Data, out: Path, min_cell: int = MIN_GROUP) -> None:
         ax_lab.plot([0.03, 0.03], [s - 0.35, e - 0.65], color=TEXT_2, linewidth=0.8)
         ax_lab.text(0.07, (s + e - 1) / 2, f"P{patterns[s]}", va="center", ha="left", fontsize=5.6, fontweight="bold")
     for i, g in enumerate(rows["phecode_group"]):
-        ax_lab.text(0.24, i, g, va="center", ha="left", fontsize=5.0, color=TEXT_2)
+        ax_lab.text(0.24, i, display_name(g), va="center", ha="left", fontsize=5.0, color=TEXT_2)
 
     cax = fig.add_axes([0.33, 0.035, 0.28, 0.012])
     cb = fig.colorbar(img, cax=cax, orientation="horizontal", extend="max")
