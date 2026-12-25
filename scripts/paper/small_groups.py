@@ -54,3 +54,28 @@ def row_percent_labels(counts: pd.DataFrame, min_count: int = MIN_COUNT) -> pd.D
         [[f"{100 * n / totals[row]:.0f}" if n >= min_count else f"<{math.ceil(100 * min_count / totals[row])}"
           for n in counts.loc[row]] for row in counts.index],
         index=counts.index, columns=counts.columns)
+
+
+def combine_totals(counts: pd.DataFrame, min_group: int = MIN_GROUP) -> pd.Series:
+    """Column totals. The last columns are combined when a total, less the clusters shown in full, would leave a small group."""
+    clusters, _ = levels_to_combine(counts, min_group)
+    total, left = counts.sum(), counts.loc[clusters].sum()
+    small = [i for i, n in enumerate(left) if n < min_group] if clusters else []
+    if not small:
+        return total
+    start = min(small[0], len(counts.columns) - 2)
+    while left.iloc[start:].sum() < min_group:
+        start -= 1
+    levels = list(counts.columns[start:])
+    return pd.concat([total.iloc[:start], pd.Series({combined_name(levels): total[levels].sum()})])
+
+
+def hide_small(percent: pd.Series, n: pd.Series, minimum: int) -> pd.Series:
+    """Percentages of groups of size n, missing where they describe fewer than `minimum` children."""
+    return percent.where((percent / 100 * n).round() >= minimum)
+
+
+def upper_limit(percent: pd.Series, n: pd.Series, minimum: int = MIN_COUNT) -> pd.Series:
+    """Percentages as text; an upper limit such as "<3" where they describe fewer than `minimum` children."""
+    shown = hide_small(percent, n, minimum)
+    return pd.Series([f"{v:g}" if pd.notna(v) else f"<{math.ceil(100 * minimum / size)}" for v, size in zip(shown, n)], index=percent.index)

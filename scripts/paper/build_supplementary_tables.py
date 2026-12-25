@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from small_groups import MIN_GROUP, combine, row_percent_labels
+from small_groups import MIN_COUNT, MIN_GROUP, combine, hide_small, row_percent_labels, upper_limit
 
 TRANSFORMS = {"raw_binary": "Binary", "lognorm_1e4_log1p": "Normalized (10^4, log1p)"}
 VARIANCE_COLUMNS = {
@@ -120,7 +120,7 @@ def run(args: argparse.Namespace) -> None:
 
     core = reports / "cluster_core_membership"
     if (core / "core_membership_by_cluster.csv").exists():
-        add("S9d_core_membership", pd.read_csv(core / "core_membership_by_cluster.csv").round(4),
+        add("S9d_core_membership", pd.read_csv(core / "core_membership_by_cluster.csv").drop(columns=["share_gmfcs_IV_V_all", "share_gmfcs_IV_V_core"]).round(4),
             "Core members (assigned to their cluster in >= 80% of 100 Leiden seeds) by cluster. Figure 8d",
             "cluster_core_membership.py")
     if (core / "silhouette_by_cluster_count.csv").exists():
@@ -139,9 +139,12 @@ def run(args: argparse.Namespace) -> None:
             "Mortality added by A-E beyond GMFCS, before and after adjusting for the number of distinct Phecodes. Figure S5a", "prognostic_value.py")
         add("S10d_encounters_r2", pd.read_csv(prog / "encounters_r2.csv").round(4),
             "Care use (log encounters): R² by model", "prognostic_value.py")
-        strat = pd.read_csv(prog / "mortality_by_gmfcs_and_cluster.csv").round(4)
+        strat = pd.read_csv(prog / "mortality_by_gmfcs_and_cluster.csv")
+        strat["mortality"] = upper_limit((100 * strat["mortality"]).round(1), strat["n"])
+        strat["deaths"] = strat["deaths"].astype(object).where(strat["deaths"] >= MIN_COUNT, f"<{MIN_COUNT}")
+        strat = strat.rename(columns={"mortality": "mortality_pct"})
         add("S10e_mortality_by_subcluster", strat,
-            "Mortality by cluster within GMFCS level; groups under 40 children are shown only in a combined group. Figure 9b", "prognostic_value.py")
+            "Mortality by cluster within GMFCS level; groups under 40 children are shown only in a combined group; < marks fewer than 10 deaths. Figure 9b", "prognostic_value.py")
 
     contrast = reports / "contrast_feature_curves"
     if (contrast / "summary.json").exists():
@@ -187,11 +190,14 @@ def run(args: argparse.Namespace) -> None:
     newk = reports / "pedsnet_new_children"
     if (newk / "summary.json").exists():
         ns = json.loads((newk / "summary.json").read_text())
-        add("S14c_new_children", pd.concat({
+        new = pd.concat({
             "recorded GMFCS": pd.read_csv(newk / "profile_new_with_recorded_gmfcs.csv", index_col=0),
-            "no GMFCS (predicted)": pd.read_csv(newk / "profile_new_without_gmfcs_predicted.csv", index_col=0)}).reset_index()
-            .rename(columns={"level_0": "group", "level_1": "cluster"}),
-            "PEDSnet CP children not in the paper cohort: cluster size, GMFCS IV-V, mortality. Figure S2",
+            "no GMFCS (predicted)": pd.read_csv(newk / "profile_new_without_gmfcs_predicted.csv", index_col=0)}).reset_index().rename(columns={"level_0": "group", "level_1": "cluster"})
+        new["gmfcs_iv_v_pct"] = hide_small(new["gmfcs_iv_v_pct"], new["n"], MIN_GROUP).astype(object).where(lambda v: v.notna(), "not shown")
+        new["mortality_pct"] = upper_limit(new["mortality_pct"], new["n"])
+        add("S14c_new_children", new,
+            "PEDSnet CP children not in the paper cohort: cluster size, GMFCS IV-V, mortality. "
+            "GMFCS IV-V is not shown where it describes fewer than 40 children; < marks fewer than 10 deaths. Figure S2",
             "pedsnet/new_children_profile.py")
         add("S14d_gmfcs_out_of_sample", pd.DataFrame(list(ns["gmfcs_model_out_of_sample"].items()), columns=["Measure", "Value"]).round(4),
             "GMFCS model on new PEDSnet children with a recorded level (never seen by the model)", "pedsnet/new_children_profile.py")
@@ -202,8 +208,11 @@ def run(args: argparse.Namespace) -> None:
         add("S15a_coding_era_agreement", pd.DataFrame(es["era_split"]).round(4),
             "Same child classified from ICD-9-era and ICD-10-era codes separately, with a same-vocabulary control",
             "coding_era_sensitivity.py")
-        add("S15b_coding_era_by_cluster", pd.read_csv(era / "coding_era_by_cluster.csv").round(4),
-            "Share of each cluster's codes and children by coding era", "coding_era_sensitivity.py")
+        by_era = pd.read_csv(era / "coding_era_by_cluster.csv")
+        for col in ("pct_icd9_only", "pct_icd10_only", "pct_both"):  # fractions in the report
+            by_era[col] = upper_limit((100 * by_era[col]).round(1), by_era["children"], MIN_GROUP)
+        add("S15b_coding_era_by_cluster", by_era.round(4),
+            "Share of each cluster's codes and children by coding era; < marks fewer than 40 children", "coding_era_sensitivity.py")
         add("S15c_same_term_same_phecode", pd.DataFrame(
             list(es["terms"].items()) + [("cramers_v_era_vs_cluster", es["era_vs_cluster"]["cramers_v"])],
             columns=["Measure", "Value"]).round(4),
@@ -219,7 +228,13 @@ def run(args: argparse.Namespace) -> None:
             ("S16d_later_hospital_stays", "hospital_stays", "Any overnight hospital stay in the following two years"),
             ("S16e_later_new_diagnoses", "new_diagnoses", "First-time diagnoses after the first two years (Holm-corrected over six)"),
             ("S16f_when_cluster_shows", "emergence", "Share of children already in their published cluster, by years of records. Figure S5c")]:
-            add(name, pd.read_csv(early / f"{file}.csv").round(4), content, "landmark_prognosis.py")
+            frame = pd.read_csv(early / f"{file}.csv").round(4)
+            if file == "mortality_by_early_cluster":
+                few = frame["deaths"] < MIN_COUNT
+                frame = frame.astype(object)
+                frame.loc[few, "deaths"] = f"<{MIN_COUNT}"
+                frame.loc[few, [c for c in frame if c.startswith("mortality_")]] = "not shown"
+            add(name, frame, content, "landmark_prognosis.py")
 
     # S17: the same analysis in PEDSnet children who are not in the paper
     again = reports / "landmark_new_children"

@@ -28,7 +28,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
 from sklearn.decomposition import PCA  # noqa: E402
 
-from small_groups import MIN_COUNT, MIN_GROUP, combine, combined_name, levels_to_combine, row_percent_labels  # noqa: E402
+from small_groups import MIN_COUNT, MIN_GROUP, combine, combine_totals, combined_name, hide_small, levels_to_combine, row_percent_labels  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Style. Palette slots validated with the dataviz validator (light surface):
@@ -306,9 +306,8 @@ def figure2(data: Data, out: Path) -> None:
         axes[0].text(pts.u1.median(), pts.u2.median(), f"{cl}\nn = {counts[cl]:,}", ha="center", va="center",
                      fontsize=6.5, fontweight="bold", linespacing=1.1,
                      bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=CLUSTER_COLORS[cl], lw=0.8, alpha=0.92))
-    gm_counts = coords["GMFCS"].value_counts()
     handles = [plt.Line2D([], [], marker="o", ls="", ms=4.5, color=GMFCS_COLORS[g]) for g in GMFCS]
-    axes[1].legend(handles, [f"{g}  (n = {gm_counts[g]:,})" for g in GMFCS], title="GMFCS", loc="center left",
+    axes[1].legend(handles, GMFCS, title="GMFCS", loc="center left",
                    bbox_to_anchor=(1.0, 0.5), title_fontsize=6.5, handletextpad=0.3)
     panel_label(axes[0], "a", -0.06)
     panel_label(axes[1], "b", -0.06)
@@ -322,9 +321,11 @@ def figure2(data: Data, out: Path) -> None:
 def figure3(data: Data, out: Path) -> None:
     counts = pd.read_csv(data.reports / "ae_gmfcs_association/ae_by_gmfcs_counts.csv", index_col=0)[GMFCS]
     table = pd.concat([counts.sum(axis=0).rename("All").to_frame().T, counts])
-    shown = pd.concat([table.loc[["All"]], combine(counts)]).astype(float)  # small groups only as part of a combined group
+    # small groups only as part of a combined group, in the clusters and in the total
+    shown = pd.concat([combine_totals(counts).rename("All").to_frame().T, combine(counts)]).astype(float)
     pct = shown.div(table.sum(axis=1), axis=0).fillna(0) * 100
-    merged = [c for c in shown.columns if c not in GMFCS]
+    merged = sorted((c for c in shown.columns if c not in GMFCS), key=lambda c: GMFCS.index(c.split("–")[0]))
+    merged_colors = dict(zip(merged, ["#7d8894", "#5a6470"]))
     eta = pd.read_csv(data.reports / "ae_gmfcs_association/eta2_by_grouping.csv")
     assoc = json.loads((data.reports / "ae_gmfcs_association/ae_gmfcs_association.json").read_text())
 
@@ -333,7 +334,7 @@ def figure3(data: Data, out: Path) -> None:
     bottom = np.zeros(len(pct))
     for g in GMFCS + merged:
         vals = pct[g].to_numpy()
-        ax.bar(x, vals, bottom=bottom, width=0.72, color=GMFCS_COLORS.get(g, "#7d8894"), edgecolor=SURFACE, linewidth=1.0, label=g)
+        ax.bar(x, vals, bottom=bottom, width=0.72, color=GMFCS_COLORS.get(g) or merged_colors[g], edgecolor=SURFACE, linewidth=1.0, label=g)
         for i, (v, b) in enumerate(zip(vals, bottom)):
             if v >= 6:
                 ax.text(x[i], b + v / 2, f"{v:.0f}%", ha="center", va="center", fontsize=5.8,
@@ -830,9 +831,10 @@ def figure9(data: Data, out: Path) -> None:
     levels = GMFCS + combined
     for j, cl in enumerate(CLUSTERS):
         part = strat[strat["cluster"] == cl].set_index("gmfcs").reindex(levels)
-        bx.bar(np.arange(len(levels)) + (j - 2) * width, part["mortality"] * 100, width=width, color=CLUSTER_COLORS[cl],
+        bx.bar(np.arange(len(levels)) + (j - 2) * width, hide_small(part["mortality"] * 100, part["n"], MIN_COUNT), width=width, color=CLUSTER_COLORS[cl],
                edgecolor=SURFACE, linewidth=0.4, label=f"Cluster {cl}")
     bx.set_xticks(np.arange(len(levels)), GMFCS + [f"{g}\n({' and '.join(strat.loc[strat['gmfcs'] == g, 'cluster'])})" for g in combined])
+    bx.set_xlim(-0.55, len(levels) - 0.45)
     bx.set_xlabel("GMFCS level")
     bx.set_ylabel("Mortality (%)")
     y_grid(bx)
@@ -842,6 +844,9 @@ def figure9(data: Data, out: Path) -> None:
         for i, g in enumerate(GMFCS):
             if (cl, g) not in reported:
                 bx.text(i + (j - 2) * width, 0.3, "\u2013", ha="center", va="bottom", fontsize=6, color=TEXT_2)
+    for _, few in strat[strat["deaths"] < MIN_COUNT].iterrows():  # too few deaths to give the exact share
+        x = levels.index(few["gmfcs"]) + (CLUSTERS.index(few["cluster"]) - 2) * width
+        bx.text(x, 0.1, "*", ha="center", va="bottom", fontsize=7, color=CLUSTER_COLORS[few["cluster"]], fontweight="bold")
     bx.set_title("Mortality by cluster within each GMFCS level", loc="left")
     panel_label(bx, "b", -0.1)
     fig.tight_layout(w_pad=2.0)
@@ -912,6 +917,9 @@ def figure_s2(data: Data, out: Path) -> None:
     with_g = pd.read_csv(base / "profile_new_with_recorded_gmfcs.csv", index_col=0).reindex(CLUSTERS)
     without_g = pd.read_csv(base / "profile_new_without_gmfcs_predicted.csv", index_col=0).reindex(CLUSTERS)
     summ = json.loads((base / "summary.json").read_text())
+    for profile in (with_g, without_g):
+        profile["gmfcs_iv_v_pct"] = hide_small(profile["gmfcs_iv_v_pct"], profile["n"].astype(float), MIN_GROUP)
+        profile["mortality_pct"] = hide_small(profile["mortality_pct"], profile["n"].astype(float), MIN_COUNT)
     fig, axes = plt.subplots(1, 3, figsize=(FULL_WIDTH, FULL_WIDTH * 0.32))
     x = np.arange(5)
     w = 0.38
@@ -925,6 +933,8 @@ def figure_s2(data: Data, out: Path) -> None:
             for xx, v in [(xi - w / 2, a), (xi + w / 2, b)]:
                 if pd.notna(v):
                     ax.text(xx, v + 0.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.5)
+                else:
+                    ax.text(xx, 0.3, "*", ha="center", va="bottom", fontsize=7, color=CLUSTER_COLORS[CLUSTERS[xi]], fontweight="bold")
         ax.set_xticks(x, CLUSTERS)
         for t in ax.get_xticklabels():
             t.set_fontweight("bold")
@@ -937,9 +947,9 @@ def figure_s2(data: Data, out: Path) -> None:
                          f"No GMFCS recorded; GMFCS predicted from codes (n = {c['without_recorded_gmfcs']:,})"],
                loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.05), fontsize=6.3)
     g = summ["gmfcs_model_out_of_sample"]
-    fig.text(0.5, -0.04, f"CP children in the CCHMC PEDSnet copy who are not in the paper cohort; A–E and GMFCS assigned by the frozen models. "
+    fig.text(0.5, -0.1, f"CP children in the CCHMC PEDSnet copy who are not in the study cohort; A–E and GMFCS assigned by the released models.\n"
              f"GMFCS model on new children with a recorded level: {g['exact_accuracy']:.0%} exact, {g['within_one_level']:.0%} within one level "
-             f"(baseline {g['most_common_class_baseline']:.0%}).", ha="center", fontsize=5.6, color=TEXT_2)
+             f"(baseline {g['most_common_class_baseline']:.0%}).\n* Not shown: fewer than 40 children, or fewer than 10 deaths.", ha="center", fontsize=5.6, color=TEXT_2)
     fig.tight_layout(w_pad=1.5)
     save(fig, out, "figS2_pedsnet_new_children")
 
@@ -978,12 +988,12 @@ def figure_s3(data: Data, out: Path) -> None:
     bx.tick_params(length=0)
     for sp in bx.spines.values():
         sp.set_visible(False)
-    bx.set_xlabel("Frozen model on the PEDSnet record")
+    bx.set_xlabel("Released model on the PEDSnet record")
     bx.set_ylabel("Published cluster")
     bx.set_title("Same child, same cluster? (row %)", loc="left")
     panel_label(bx, "b", -0.25)
 
-    bars = [(f"Clustering PEDSnet\nagain ({s['denovo_seeds']} seeds)", s["denovo_ari_median"]), ("Frozen A–E model\non PEDSnet", s["model_ari_with_paper"])]
+    bars = [(f"Clustering PEDSnet\nagain ({s['denovo_seeds']} seeds)", s["denovo_ari_median"]), ("Released A–E model\non PEDSnet", s["model_ari_with_paper"])]
     cx.barh([1, 0], [b[1] for b in bars], color=[NEUTRAL, SERIES[0]], height=0.55)
     lo, hi = s["denovo_ari_min"], s["denovo_ari_max"]
     cx.errorbar([bars[0][1]], [1], xerr=[[bars[0][1] - lo], [hi - bars[0][1]]], color=TEXT_2, capsize=2, linewidth=0.8)

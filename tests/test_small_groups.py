@@ -42,3 +42,15 @@ def test_no_hidden_group_is_alone_in_its_row_or_column(small_groups):
 def test_small_counts_become_an_upper_limit_in_percentages(small_groups):
     labels = small_groups.row_percent_labels(table(B=[300, 95, 100, 0, 5]))
     assert list(labels.loc["B"]) == ["60", "19", "20", "<2", "<2"]
+
+
+def test_totals_do_not_give_away_the_combined_clusters(small_groups):
+    counts = table(B=[100, 100, 30, 20, 5], C=[90, 90, 90, 90, 10])
+    assert small_groups.combine_totals(counts, min_group=40).to_dict() == {"I": 390, "II": 390, "III": 320, "IV–V": 525}
+    assert list(small_groups.combine_totals(table()).index) == LEVELS
+
+
+def test_a_share_is_hidden_when_it_describes_a_small_group(small_groups):
+    n, share = pd.Series([100, 100, 1000]), pd.Series([50.0, 39.0, 4.0])
+    assert small_groups.hide_small(share, n, 40).isna().tolist() == [False, True, False]
+    assert small_groups.upper_limit(pd.Series([12.0, 0.0, 0.5]), n, 10).tolist() == ["12", "<10", "<1"]

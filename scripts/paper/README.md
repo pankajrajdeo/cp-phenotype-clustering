@@ -34,4 +34,4 @@ They need the controlled reference files under `data/`, which are not in this re
 - Cluster labels and GMFCS levels are read from the reference supplement, not from the AnnData `subtype` column.
 - Normalization matches the reference analysis: per-patient total-count scaling to 10⁴, then log(1 + x).
 - Random steps use seed 0, or seed 0 plus the run index for repeated runs.
-- Cluster × GMFCS groups under 40 children are never shown alone. The limit is `MIN_GROUP` in `small_groups.py`.
+- Cluster × GMFCS groups under 40 children are never shown alone, and overall totals are combined where they would give one away. Counts under 10 become an upper limit such as "<3". The limits are `MIN_GROUP` and `MIN_COUNT` in `small_groups.py`.
