@@ -6,7 +6,7 @@ as PDF (vector, for the journal), SVG, and 300-dpi PNG under outputs/figures/.
 
 Figures: fig1 workflow; fig2 UMAP; fig3 A-E by GMFCS; fig4 SHAP; fig5 Phecode heatmap; fig6 explained
 variance; fig7 placement; fig8 stability; fig9 outcomes; fig10 robustness; figS1 vocabularies;
-figS2 new PEDSnet children; figS3 same child in PEDSnet; figS4 vocabulary contrasts.
+figS2 new PEDSnet children; figS3 same child in PEDSnet; figS4 vocabulary contrasts; figS5 later outcomes from early records.
 
 Inputs are the reports written by the other scripts (see run_all.sh) and the controlled reference
 files under data/. A figure whose input is missing is skipped with a message, and the script then
@@ -1018,6 +1018,62 @@ def figure_s4(data: Data, out: Path) -> None:
     save(fig, out, "figS4_vocabulary_contrasts")
 
 
+def figure_s5(data: Data, out: Path) -> None:
+    """Later outcomes from the early record: diagnosis count, discrimination, when clusters show."""
+    rep = data.root / "outputs/reports"
+    adj = pd.read_csv(rep / "prognostic_value/mortality_adjusted_for_diagnosis_count.csv")
+    disc = pd.read_csv(rep / "landmark_prognosis/discrimination.csv")
+    emerge = pd.read_csv(rep / "landmark_prognosis/emergence.csv")
+    tests = pd.read_csv(rep / "landmark_prognosis/tests.csv").set_index("analysis")
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6), gridspec_kw={"width_ratios": [1, 1.15, 1.15]})
+
+    ax = axes[0]
+    early = tests.loc["Primary: 2-year landmark"]
+    points = [("Whole record", adj["or_E_vs_A"][0], adj["or_ci_low"][0], adj["or_ci_high"][0]),
+              ("+ diagnosis\ncount", adj["or_E_vs_A"][1], adj["or_ci_low"][1], adj["or_ci_high"][1]),
+              ("First 2 years\n+ count", early["hr_E_vs_A"], early["hr_low"], early["hr_high"])]
+    for i, (_, mid, low, high) in enumerate(points):
+        ax.plot([i, i], [low, high], color=TEXT, linewidth=1.2)
+        ax.plot(i, mid, "o", color=CLUSTER_COLORS["E"], ms=7, mec=TEXT, mew=0.6)
+    ax.axhline(1, color="#8c8c8c", linewidth=0.9, linestyle=(0, (4, 3)))
+    ax.set_yscale("log")
+    ax.set_yticks([0.5, 1, 2, 5, 10], ["0.5", "1", "2", "5", "10"])
+    ax.minorticks_off()
+    ax.set_ylim(0.4, 11)
+    ax.set_xlim(-0.5, 2.5)
+    ax.set_xticks(range(3), [p[0] for p in points], fontsize=6)
+    ax.set_ylabel("Death, cluster E vs A\n(odds or hazard ratio)")
+    ax.set_title("Effect of diagnosis count", loc="left")
+
+    ax = axes[1]
+    names = ["Age and sex", "+ GMFCS", "+ GMFCS\n+ count", "+ GMFCS\n+ A\u2013E", "+ GMFCS\n+ count + A\u2013E"]
+    spots = np.arange(len(disc))[::-1]
+    ax.hlines(spots, disc["low"], disc["high"], color=TEXT, linewidth=1.2)
+    ax.plot(disc["c_index"], spots, "o", color=SERIES[0], ms=6, mec=TEXT, mew=0.6)
+    for spot, value, high in zip(spots, disc["c_index"], disc["high"]):
+        ax.text(high + 0.012, spot, f"{value:.2f}", va="center", fontsize=6)
+    ax.axvline(0.5, color="#8c8c8c", linewidth=0.9, linestyle=(0, (4, 3)))
+    ax.set_yticks(spots, names, fontsize=6)
+    ax.set_xlim(0.42, 0.98)
+    ax.set_xlabel("C-index for later death")
+    ax.set_title("From the first 2 years", loc="left")
+
+    ax = axes[2]
+    ax.plot(emerge["years"], 100 * emerge["agreement"], color=TEXT, linewidth=1.8, marker="o", ms=4, label="All children")
+    for c in "ABCDE":
+        ax.plot(emerge["years"], 100 * emerge[f"recall_{c}"], color=CLUSTER_COLORS[c], linewidth=1.1, label=c)
+    ax.set_ylim(0, 102)
+    ax.set_xlabel("Years of records used")
+    ax.set_ylabel("In final cluster (%)")
+    ax.set_title("When the cluster shows", loc="left")
+    ax.legend(fontsize=5.5, ncol=2, loc="lower right")
+    y_grid(ax)
+    for ax, letter in zip(axes, "abc"):
+        panel_label(ax, letter, -0.3)
+    fig.tight_layout(w_pad=1.0)
+    save(fig, out, "figS5_early_record")
+
+
 FIGURES = {
     "fig1": figure1,
     "fig2": figure2,
@@ -1033,6 +1089,7 @@ FIGURES = {
     "figS2": figure_s2,
     "figS3": figure_s3,
     "figS4": figure_s4,
+    "figS5": figure_s5,
 }
 
 

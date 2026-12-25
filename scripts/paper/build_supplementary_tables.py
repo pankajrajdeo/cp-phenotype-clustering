@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the supplementary tables (S5-S15) into one Excel workbook plus CSVs.
+"""Assemble Table 1 and the supplementary tables (S1, S2, S5-S16) into one Excel workbook plus CSVs.
 
 Reads the outputs of the other scripts in scripts/paper/ and writes aggregate tables only
 (no patient-level rows). Cluster x GMFCS groups under 40 children appear only as part of a
@@ -135,6 +135,8 @@ def run(args: argparse.Namespace) -> None:
             "Cross-validated mortality AUC by model. Figure 9a", "prognostic_value.py")
         add("S10c_mortality_odds_ratios", pd.read_csv(prog / "mortality_firth_coefficients.csv").round(4),
             "Firth odds ratios, GMFCS + A–E model (references: GMFCS I, cluster A)", "prognostic_value.py")
+        add("S10f_mortality_diagnosis_count", pd.read_csv(prog / "mortality_adjusted_for_diagnosis_count.csv").round(4),
+            "Mortality added by A-E beyond GMFCS, before and after adjusting for the number of distinct Phecodes. Figure S5a", "prognostic_value.py")
         add("S10d_encounters_r2", pd.read_csv(prog / "encounters_r2.csv").round(4),
             "Care use (log encounters): R² by model", "prognostic_value.py")
         strat = pd.read_csv(prog / "mortality_by_gmfcs_and_cluster.csv").round(4)
@@ -207,6 +209,25 @@ def run(args: argparse.Namespace) -> None:
             columns=["Measure", "Value"]).round(4),
             "Terms recorded under both vocabularies for the same child: do they reach the same Phecode?",
             "coding_era_sensitivity.py")
+
+    early = reports / "landmark_prognosis"
+    if early.exists():
+        for name, file, content in [
+            ("S16a_early_record_tests", "tests", "Later death: does the cluster from the early record add to age, sex, GMFCS and diagnosis count? Rows marked post hoc were added after the primary result"),
+            ("S16b_early_discrimination", "discrimination", "Cross-validated C-index for death after the first two years. Figure S5b"),
+            ("S16c_mortality_early_cluster", "mortality_by_early_cluster", "Mortality 5 and 10 years after the first two years of records, by cluster at that time"),
+            ("S16d_later_hospital_stays", "hospital_stays", "Any overnight hospital stay in the following two years"),
+            ("S16e_later_new_diagnoses", "new_diagnoses", "First-time diagnoses after the first two years (Holm-corrected over six)"),
+            ("S16f_when_cluster_shows", "emergence", "Share of children already in their published cluster, by years of records. Figure S5c")]:
+            add(name, pd.read_csv(early / f"{file}.csv").round(4), content, "landmark_prognosis.py")
+
+    cohort = reports / "cohort_tables"
+    if cohort.exists():
+        for name, file, content in [
+            ("Table1", "table1", "Table 1. Count (percent of column) or median (interquartile range)"),
+            ("S1_phecode_groups", "S1_phecode_groups", "Phecodes used for clustering, with chapter and multimorbidity groups. No patient data"),
+            ("S2_phecode_prevalence", "S2_phecode_prevalence", "Percentage of children with each Phecode; '<' marks fewer than 10 children")]:
+            add(name, pd.read_csv(cohort / f"{file}.csv", dtype=str), content, "build_cohort_tables.py")
 
     release = Path(args.release_audit)
     if release.exists():

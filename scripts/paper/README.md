@@ -19,8 +19,10 @@ They need the controlled reference files under `data/`, which are not in this re
 | `contrast_feature_curves.py` | Phecodes needed for each pairwise cluster distinction; any vocabulary with `--any-codes` |
 | `label_noise_robustness.py` | Tolerance to label noise and to missing GMFCS; mortality by cluster contrast |
 | `coding_era_sensitivity.py` | Whether old entries were re-coded at the ICD-10 change, Phecode agreement across vocabularies, and cluster calls from each coding era |
-| `prognostic_value.py` | Mortality (Firth logistic regression) and care use with GMFCS, clusters and both |
+| `prognostic_value.py` | Mortality (Firth logistic regression) and care use with GMFCS, clusters and both, and with the number of diagnoses added |
+| `landmark_prognosis.py` | Clusters assigned from each child's early record, tested against later deaths, hospital stays and new diagnoses; how early the final cluster shows |
 | `data_release_audit.py` | Disclosure-risk audit and the de-identified controlled-access matrix (never commit its output) |
+| `build_cohort_tables.py` | Table 1, the Phecode group table (S1) and prevalence by cluster and GMFCS (S2), with small groups combined |
 | `build_supplementary_tables.py` | Collects the aggregate tables into one workbook |
 | `small_groups.py` | Helper: combines cluster × GMFCS groups under 40 children in tables and figures, so they can't be worked out from the totals |
 | `make_paper_figures.py` | All figures; curated figure annotations are read from `data/reference/` |

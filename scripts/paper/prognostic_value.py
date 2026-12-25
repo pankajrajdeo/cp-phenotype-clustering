@@ -98,7 +98,11 @@ def design(frame: pd.DataFrame, terms: list[str]) -> pd.DataFrame:
 
 
 def cv_auc(frame: pd.DataFrame, terms: list[str], y: np.ndarray, splits) -> np.ndarray:
-    x = design(frame, terms).drop(columns="intercept").to_numpy()
+    return cv_auc_matrix(design(frame, terms), y, splits)
+
+
+def cv_auc_matrix(design_matrix: pd.DataFrame, y: np.ndarray, splits) -> np.ndarray:
+    x = design_matrix.drop(columns="intercept").to_numpy()
     aucs = []
     for train, test in splits:
         scaler = StandardScaler().fit(x[train])
@@ -126,6 +130,7 @@ def run(args: argparse.Namespace) -> None:
             "followup_years": obs["VISIT_LENGTH"].astype(float) / 365.25,
             "age_at_cp_dx": obs["CP_DX_AGE_INT"].astype(float),
             "sex": obs["GENDER_SOURCE_VALUE"].astype(str),
+            "n_phecodes": obs["phecode_num"].astype(float),
         }
     ).dropna()
     frame["log_followup_years"] = np.log(frame["followup_years"])
@@ -163,6 +168,22 @@ def run(args: argparse.Namespace) -> None:
     coef["or_ci_high"] = np.exp(coef["beta"] + 1.96 * coef["se"])
     coef["p_value"] = 2 * stats.norm.sf(np.abs(coef["beta"] / coef["se"]))
     coef = coef[coef["term"] != "intercept"]
+
+    # Do the clusters say more than how many diagnoses a child has? ----------------------
+    count_rows = []
+    for adjust in (False, True):
+        def with_count(terms):
+            x = design(frame, terms)
+            return x.assign(log_phecodes=np.log1p(frame["n_phecodes"])) if adjust else x
+        small, big = with_count(["gmfcs"]), with_count(["gmfcs", "cluster"])
+        beta, cov, pl = firth_logit(big.to_numpy(), y)
+        lr = 2 * (pl - firth_logit(small.to_numpy(), y)[2])
+        i = list(big.columns).index("cluster_E")
+        half = 1.96 * np.sqrt(cov[i, i])
+        count_rows.append({"adjusted_for_diagnosis_count": adjust, "lr_chi2_adding_AE": lr, "p_value": stats.chi2.sf(lr, 4),
+                           "or_E_vs_A": np.exp(beta[i]), "or_ci_low": np.exp(beta[i] - half), "or_ci_high": np.exp(beta[i] + half),
+                           "auc_without_AE": cv_auc_matrix(small, y, splits).mean(), "auc_with_AE": cv_auc_matrix(big, y, splits).mean()})
+    pd.DataFrame(count_rows).to_csv(out_dir / "mortality_adjusted_for_diagnosis_count.csv", index=False)
 
     # Care use: OLS ---------------------------------------------------------------------
     ols = {}

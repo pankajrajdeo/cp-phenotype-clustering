@@ -32,6 +32,7 @@ $PY scripts/paper/cluster_core_membership.py
 
 echo "[6/9] Prognostic value beyond GMFCS"
 $PY scripts/paper/prognostic_value.py
+$PY scripts/paper/landmark_prognosis.py
 
 echo "[6b] Features per distinction, label noise, mortality by contrast"
 $PY scripts/paper/contrast_feature_curves.py
@@ -59,6 +60,7 @@ echo "[7/9] Data release audit and controlled-access matrix"
 $PY scripts/paper/data_release_audit.py
 
 echo "[8/9] Supplementary tables workbook"
+$PY scripts/paper/build_cohort_tables.py
 $PY scripts/paper/build_supplementary_tables.py
 
 echo "[9/9] Figures"
